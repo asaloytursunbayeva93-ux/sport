@@ -1,0 +1,1 @@
+"""SportTop backend — FastAPI ilovasi."""

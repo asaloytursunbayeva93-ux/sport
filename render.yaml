@@ -1,0 +1,33 @@
+# Render.com Blueprint: GitHub repozitoriyni ulang → "New" → "Blueprint" → shu repozitoriyni tanlang.
+# Ma'lumotlar bazasi — Supabase (bepul, muddatsiz). DATABASE_URL'ga Supabase'ning
+# "Session pooler" ulanish satrini qo'ying (direct connection Render'da ishlamaydi — u faqat IPv6).
+
+services:
+  - type: web
+    name: sporttop
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false            # Supabase → Connect → Session pooler satri (parolni o'rniga qo'ying)
+      - key: ENVIRONMENT
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PUBLIC_URL
+        sync: false            # masalan: https://sporttop.onrender.com
+      - key: ADMIN_PASSWORD
+        sync: false            # admin paroli — o'zingiz kiriting
+      - key: DEMO_MODE
+        value: "true"          # himoya/taqdimot uchun; haqiqiy foydalanishda "false"
+      - key: SEED_DEMO
+        value: "true"
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_BOT_USERNAME
+        sync: false
+      - key: TELEGRAM_MODE
+        value: webhook
+      - key: TELEGRAM_WEBHOOK_SECRET
+        generateValue: true
