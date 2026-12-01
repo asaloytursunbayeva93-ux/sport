@@ -1,0 +1,22 @@
+<!-- title=Reyting jadvali — SportTop;page=leaderboard;libs= -->
+<body>
+<main>
+  <div class="container" style="max-width:1000px">
+    <div class="page-head text-center">
+      <div class="display-5">🏆</div>
+      <h1 data-i18n>Reyting jadvali</h1>
+      <p class="section-sub mt-2 mb-0" data-i18n>Eng faol, ishonchli va yuqori baholangan sportchilar</p>
+    </div>
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-4">
+      <ul class="nav nav-pills gap-1" id="tabs">
+        <li class="nav-item"><button class="nav-link active" data-type="rating"><i class="bi bi-star"></i> <span data-i18n>Eng yuqori baho</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-type="games"><i class="bi bi-fire"></i> <span data-i18n>Eng faol</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-type="reliability"><i class="bi bi-shield-check"></i> <span data-i18n>Eng ishonchli</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-type="organizers"><i class="bi bi-megaphone"></i> <span data-i18n>Tashkilotchilar</span></button></li>
+      </ul>
+      <select class="form-select w-auto" id="sport"><option value="" data-i18n>Barcha sportlar</option></select>
+    </div>
+    <div class="row g-3 mb-4" id="podium"></div>
+    <div class="st-card" id="list"></div>
+  </div>
+</main>

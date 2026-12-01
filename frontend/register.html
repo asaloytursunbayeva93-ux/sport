@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ro'yxatdan o'tish — SportTop</title>
+  <meta name="description" content="Futbol, basketbol, voleybol va boshqa sport turlari bo'yicha yaqin atrofingizdagi o'yinlarni toping yoki jamoangizga o'yinchi yig'ing.">
+  <!-- Ijtimoiy tarmoqlarda ulashilganda chiqadigan kartochka (Open Graph / Twitter).
+       Hostingga joylagach og:image va og:url'ga to'liq manzil (https://...) yozing. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SportTop">
+  <meta property="og:locale" content="uz_UZ">
+  <meta property="og:title" content="Ro'yxatdan o'tish — SportTop">
+  <meta property="og:description" content="Futbol, basketbol, voleybol va boshqa sport turlari bo'yicha yaqin atrofingizdagi o'yinlarni toping yoki jamoangizga o'yinchi yig'ing.">
+  <meta property="og:image" content="img/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Ro'yxatdan o'tish — SportTop">
+  <meta name="twitter:description" content="Futbol, basketbol, voleybol va boshqa sport turlari bo'yicha yaqin atrofingizdagi o'yinlarni toping yoki jamoangizga o'yinchi yig'ing.">
+  <meta name="twitter:image" content="img/og-image.png">
+  <meta name="theme-color" content="#0f9d58">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icon-192.png">
+  <script>document.documentElement.dataset.bsTheme = localStorage.getItem("sporttop_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="auth-wrap">
+  <div class="auth-art">
+    <div style="max-width:440px">
+      <div class="display-5 mb-3">🏆</div>
+      <h2 class="mb-3" data-i18n>Sport hamjamiyatiga qo'shiling</h2>
+      <p class="opacity-75 mb-4" data-i18n>Bir necha daqiqada profil yarating va bugunoq o'yinga chiqing.</p>
+      <div class="mini-card p-3 rounded-4" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)">
+        <div class="small opacity-75 mb-2" data-i18n>Admin roli ro'yxatdan o'tishda tanlanmaydi — u tizimda oldindan yaratilgan. Bu xavfsizlik talabi.</div>
+        <div class="d-flex gap-2"><i class="bi bi-shield-lock-fill text-success"></i><span class="small" data-i18n>Parollar shifrlangan (hesh) holda saqlanadi</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="auth-form">
+    <div class="inner fade-in" style="max-width:520px">
+      <div class="d-flex align-items-center gap-2 mb-3 small">
+        <span class="step-num" style="width:28px;height:28px;flex-basis:28px;font-size:.85rem" id="s1dot">1</span><span class="fw-semibold" data-i18n>Rol</span>
+        <span class="flex-grow-1 border-top mx-2"></span>
+        <span class="step-num bg-secondary" style="width:28px;height:28px;flex-basis:28px;font-size:.85rem" id="s2dot">2</span><span class="fw-semibold" data-i18n>Ma'lumotlar</span>
+      </div>
+      <h1 class="fw-800 mb-1" style="letter-spacing:-.8px" data-i18n>Ro'yxatdan o'tish</h1>
+      <p class="text-body-secondary mb-4"><span data-i18n>Akkauntingiz bormi?</span> <a href="login.html" class="fw-semibold" data-i18n>Kirish</a></p>
+
+      <!-- 1-qadam -->
+      <div id="step1">
+        <p class="fw-semibold mb-2" data-i18n>Platformadan qanday foydalanasiz?</p>
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6"><div class="role-card" data-role="player">
+            <div class="emo mb-2">⚽</div><h5 class="fw-bold mb-1" data-i18n>O'yinchi</h5>
+            <p class="small text-body-secondary mb-0" data-i18n>O'yinlarni topaman, so'rov yuboraman va jamoalarga qo'shilaman.</p></div></div>
+          <div class="col-sm-6"><div class="role-card" data-role="organizer">
+            <div class="emo mb-2">📣</div><h5 class="fw-bold mb-1" data-i18n>Tashkilotchi (jamoa)</h5>
+            <p class="small text-body-secondary mb-0" data-i18n>O'yin e'lonlarini joylayman va jamoamga o'yinchi yig'aman.</p></div></div>
+        </div>
+        <button class="btn btn-primary btn-lg w-100" id="toStep2" disabled><span data-i18n>Davom etish</span> <i class="bi bi-arrow-right"></i></button>
+      </div>
+
+      <!-- 2-qadam -->
+      <form id="step2" class="d-none" novalidate>
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <span id="roleBadge"></span><a href="#" id="back" class="small"><i class="bi bi-arrow-left"></i> <span data-i18n>Rolni o'zgartirish</span></a>
+        </div>
+        <div class="row g-3">
+          <div class="col-12"><label class="form-label fw-semibold" data-i18n>To'liq ism</label>
+            <input class="form-control" id="name" placeholder="Masalan: Aziz Karimov" data-i18n-ph required minlength="3"><div class="invalid-feedback" data-i18n>Ism kamida 3 ta belgidan iborat bo'lsin</div></div>
+          <div class="col-sm-6"><label class="form-label fw-semibold" data-i18n>Email</label>
+            <input type="email" class="form-control" id="email" placeholder="email@misol.uz" required><div class="invalid-feedback" data-i18n>Email noto'g'ri formatda</div></div>
+          <div class="col-sm-6"><label class="form-label fw-semibold" data-i18n>Telefon</label>
+            <input class="form-control" id="phone" placeholder="+998 90 123 45 67"><div class="invalid-feedback" data-i18n>Telefon raqami noto'g'ri</div></div>
+          <div class="col-sm-6"><label class="form-label fw-semibold" data-i18n>Parol</label>
+            <input type="password" class="form-control" id="password" placeholder="Kamida 6 ta belgi" data-i18n-ph required>
+            <div class="pw-meter mt-2"><div id="pwBar"></div></div><div class="form-text" id="pwText"></div></div>
+          <div class="col-sm-6"><label class="form-label fw-semibold" data-i18n>Parolni takrorlang</label>
+            <input type="password" class="form-control" id="password2" required><div class="invalid-feedback" data-i18n>Parollar mos emas</div></div>
+          <div class="col-sm-6"><label class="form-label fw-semibold" data-i18n>Tuman</label><select class="form-select" id="district"></select></div>
+          <div class="col-sm-6"><label class="form-label fw-semibold" data-i18n>Darajangiz</label>
+            <select class="form-select" id="level"><option value="beginner">Boshlang'ich</option><option value="intermediate" selected>O'rta</option><option value="pro">Professional</option></select></div>
+          <div class="col-12"><label class="form-label fw-semibold" data-i18n>Sport turlari</label>
+            <div class="d-flex flex-wrap gap-2" id="sports"></div><div class="small text-danger d-none mt-1" id="sportsErr" data-i18n>Kamida bitta sport turini tanlang</div></div>
+          <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="terms"><label class="form-check-label small" for="terms" data-i18n>Foydalanish shartlari va maxfiylik siyosatiga roziman</label><div class="invalid-feedback" data-i18n>Shartlarga rozilik bering</div></div></div>
+        </div>
+        <div class="alert alert-danger py-2 small d-none mt-3" id="err"></div>
+        <button class="btn btn-primary btn-lg w-100 mt-4" id="submitBtn"><span data-i18n>Ro'yxatdan o'tish</span> <i class="bi bi-check-lg"></i></button>
+      </form>
+    </div>
+  </div>
+</main>
+  <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/api-http.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/pages/register.js"></script>
+</body>
+</html>

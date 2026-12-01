@@ -1,0 +1,146 @@
+<!-- title=SportTop — Sport jamoasi va o'yinchi topish platformasi;page=home;libs=leaflet -->
+<body>
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container position-relative" style="z-index:1">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-8">
+          <span class="chip mb-3" style="background:rgba(255,255,255,.1);color:#fff"><span class="live-dot"></span> <span id="liveCount">0</span>&nbsp;<span data-i18n>ta o'yin hozir o'yinchi qidirmoqda</span></span>
+          <h1 class="mb-3"><span data-i18n>Jamoangizga o'yinchi toping.</span><br><span class="grad" data-i18n>O'yinga qo'shiling.</span></h1>
+          <p class="lead mb-4" data-i18n>Futbol, basketbol, voleybol va boshqa sport turlari bo'yicha yaqin atrofingizdagi o'yinlarni toping yoki o'z o'yiningizga bir necha daqiqada o'yinchi yig'ing.</p>
+          <form class="hero-search mb-4" action="games.html">
+            <div class="d-flex align-items-center flex-fill"><i class="bi bi-search text-body-secondary ms-2"></i><input name="q" class="form-control" placeholder="Qidirish..." data-i18n-ph></div>
+            <span class="divider"></span>
+            <select name="sportId" class="form-select" id="heroSport"><option value="" data-i18n>Barcha sportlar</option></select>
+            <span class="divider"></span>
+            <select name="districtId" class="form-select" id="heroDistrict"><option value="" data-i18n>Barcha tumanlar</option></select>
+            <button class="btn btn-primary px-4"><span data-i18n>Qidirish</span></button>
+          </form>
+          <div class="d-flex flex-wrap gap-2" id="heroCta"></div>
+        </div>
+        <div class="col-lg-4 d-none d-lg-block hero-float">
+          <div class="mini-card mb-3" id="heroGame"></div>
+          <div class="mini-card d-flex gap-3 align-items-center ms-4">
+            <i class="bi bi-telegram fs-2" style="color:#4cc3ff"></i>
+            <div><div class="fw-semibold small" data-i18n>SportTop bot</div><div class="small opacity-75" data-i18n>🎉 So'rovingiz qabul qilindi! O'yin ertaga 19:00 da.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATISTIKA -->
+  <div class="container hero-stats">
+    <div class="st-card"><div class="row g-0 text-center" id="stats">
+      <div class="col-6 col-md-3 stat-tile"><div class="num text-primary" data-count="players">0</div><div class="lbl" data-i18n>O'yinchilar</div></div>
+      <div class="col-6 col-md-3 stat-tile"><div class="num" style="color:var(--st-accent)" data-count="organizers">0</div><div class="lbl" data-i18n>Tashkilotchilar</div></div>
+      <div class="col-6 col-md-3 stat-tile"><div class="num text-info" data-count="upcoming">0</div><div class="lbl" data-i18n>Faol e'lonlar</div></div>
+      <div class="col-6 col-md-3 stat-tile"><div class="num" style="color:#7c3aed" data-count="played">0</div><div class="lbl" data-i18n>O'tkazilgan o'yinlar</div></div>
+    </div></div>
+  </div>
+
+  <!-- SPORT TURLARI -->
+  <section class="section pb-0">
+    <div class="container">
+      <div class="d-flex justify-content-between align-items-end mb-4">
+        <div><div class="eyebrow" data-i18n>Sport turlari</div><h2 class="section-title mb-0" data-i18n>Qaysi sportni o'ynaysiz?</h2></div>
+      </div>
+      <div class="row g-3" id="sportTiles"></div>
+    </div>
+  </section>
+
+  <!-- O'YINLAR -->
+  <section class="section">
+    <div class="container">
+      <div class="d-flex justify-content-between align-items-end mb-4 gap-3 flex-wrap">
+        <div><div class="eyebrow" id="gamesEyebrow" data-i18n>Yaqinlashayotgan</div><h2 class="section-title mb-0" id="gamesTitle" data-i18n>Eng yaqin o'yinlar</h2></div>
+        <a href="games.html" class="btn btn-outline-primary"><span data-i18n>Barcha o'yinlar</span> <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="row g-3" id="gamesGrid"></div>
+    </div>
+  </section>
+
+  <!-- XARITA -->
+  <section class="section pt-0">
+    <div class="container">
+      <div class="st-card p-3 p-md-4">
+        <div class="row g-4 align-items-center">
+          <div class="col-lg-4">
+            <div class="eyebrow" data-i18n>Xarita</div>
+            <h2 class="section-title" data-i18n>O'yinlar xaritada</h2>
+            <p class="section-sub" data-i18n>Har bir sport turi o'z rangidagi belgi bilan ko'rsatiladi. Uyingizga eng yaqin maydonni tanlang va yo'nalish oling.</p>
+            <div class="btn-group mb-3 flex-wrap" role="group" id="mapRegions" aria-label="Hudud" data-i18n-title title="Hudud"></div>
+            <div class="map-legend mb-3" id="legend"></div>
+            <a href="games.html?view=map" class="btn btn-primary"><i class="bi bi-map"></i> <span data-i18n>To'liq xaritani ochish</span></a>
+          </div>
+          <div class="col-lg-8"><div id="homeMap" class="map"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QANDAY ISHLAYDI -->
+  <section class="section pt-0">
+    <div class="container">
+      <div class="text-center mb-4"><div class="eyebrow" data-i18n>Qanday ishlaydi</div><h2 class="section-title" data-i18n>3 qadamda o'yinga</h2></div>
+      <ul class="nav nav-pills justify-content-center mb-4 gap-2">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#howPlayer"><i class="bi bi-person"></i> <span data-i18n>O'yinchi uchun</span></button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#howOrg"><i class="bi bi-megaphone"></i> <span data-i18n>Tashkilotchi uchun</span></button></li>
+      </ul>
+      <div class="tab-content">
+        <div class="tab-pane fade show active" id="howPlayer"><div class="row g-3">
+          <div class="col-md-4"><div class="st-card p-4 h-100"><div class="step-num mb-3">1</div><h5 class="fw-bold" data-i18n>Profil yarating</h5><p class="small-muted mb-0" data-i18n>Sport turlaringiz, darajangiz, tumaningiz va bo'sh vaqtlaringizni belgilang.</p></div></div>
+          <div class="col-md-4"><div class="st-card p-4 h-100"><div class="step-num mb-3">2</div><h5 class="fw-bold" data-i18n>Mos o'yinni toping</h5><p class="small-muted mb-0" data-i18n>"Siz uchun" bo'limi sizga mos o'yinlarni avtomatik taklif qiladi. Filtr va xaritadan ham foydalaning.</p></div></div>
+          <div class="col-md-4"><div class="st-card p-4 h-100"><div class="step-num mb-3">3</div><h5 class="fw-bold" data-i18n>So'rov yuboring va o'ynang</h5><p class="small-muted mb-0" data-i18n>Tashkilotchi qabul qilsa, Telegram orqali xabar olasiz. O'yindan keyin sheriklaringizni baholang.</p></div></div>
+        </div></div>
+        <div class="tab-pane fade" id="howOrg"><div class="row g-3">
+          <div class="col-md-4"><div class="st-card p-4 h-100"><div class="step-num mb-3">1</div><h5 class="fw-bold" data-i18n>E'lon joylang</h5><p class="small-muted mb-0" data-i18n>Sport turi, vaqt, maydon (xaritadan), kerakli o'yinchilar soni va darajasini kiriting.</p></div></div>
+          <div class="col-md-4"><div class="st-card p-4 h-100"><div class="step-num mb-3">2</div><h5 class="fw-bold" data-i18n>So'rovlarni boshqaring</h5><p class="small-muted mb-0" data-i18n>Kelgan so'rovlarni o'yinchi reytingi va ishonchliligiga qarab qabul qiling yoki o'zingiz taklif yuboring.</p></div></div>
+          <div class="col-md-4"><div class="st-card p-4 h-100"><div class="step-num mb-3">3</div><h5 class="fw-bold" data-i18n>Jamoalarga bo'ling</h5><p class="small-muted mb-0" data-i18n>Tizim o'yinchilarni reytingiga qarab ikki teng jamoaga avtomatik bo'lib beradi.</p></div></div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- IMKONIYATLAR + TOP O'YINCHILAR -->
+  <section class="section pt-0">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <div class="eyebrow" data-i18n>Imkoniyatlar</div>
+          <h2 class="section-title mb-4" data-i18n>Nega aynan SportTop?</h2>
+          <div class="row g-3">
+            <div class="col-sm-6"><div class="st-card p-3 h-100 d-flex gap-3"><div class="kpi p-0"><div class="ic ic-blue"><i class="bi bi-telegram"></i></div></div><div><b data-i18n>Telegram bildirishnomalar</b><div class="small-muted" data-i18n>So'rov, taklif va eslatmalar darhol Telegram'ga keladi.</div></div></div></div>
+            <div class="col-sm-6"><div class="st-card p-3 h-100 d-flex gap-3"><div class="kpi p-0"><div class="ic ic-green"><i class="bi bi-geo-alt-fill"></i></div></div><div><b data-i18n>Yaqin atrofdagi o'yinlar</b><div class="small-muted" data-i18n>Joylashuvingiz bo'yicha 1–10 km radiusdagi o'yinlar.</div></div></div></div>
+            <div class="col-sm-6"><div class="st-card p-3 h-100 d-flex gap-3"><div class="kpi p-0"><div class="ic ic-yellow"><i class="bi bi-shield-check"></i></div></div><div><b data-i18n>Ishonch tizimi</b><div class="small-muted" data-i18n>Reyting, sharhlar va "kelmadi" hisobiga asoslangan ishonchlilik.</div></div></div></div>
+            <div class="col-sm-6"><div class="st-card p-3 h-100 d-flex gap-3"><div class="kpi p-0"><div class="ic ic-purple"><i class="bi bi-chat-dots-fill"></i></div></div><div><b data-i18n>O'yin chati</b><div class="small-muted" data-i18n>Har bir o'yin ishtirokchilari uchun real vaqtli guruh chati.</div></div></div></div>
+            <div class="col-sm-6"><div class="st-card p-3 h-100 d-flex gap-3"><div class="kpi p-0"><div class="ic ic-orange"><i class="bi bi-stars"></i></div></div><div><b data-i18n>Aqlli tavsiyalar</b><div class="small-muted" data-i18n>Sport turi, daraja, joy va bo'sh vaqtingizga mos o'yinlar.</div></div></div></div>
+            <div class="col-sm-6"><div class="st-card p-3 h-100 d-flex gap-3"><div class="kpi p-0"><div class="ic ic-red"><i class="bi bi-phone"></i></div></div><div><b data-i18n>Telefonga o'rnatish</b><div class="small-muted" data-i18n>Saytni ilova kabi telefoningizga o'rnating (PWA).</div></div></div></div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="st-card h-100">
+            <div class="d-flex justify-content-between align-items-center p-3 border-bottom"><b><i class="bi bi-trophy-fill text-warning"></i> <span data-i18n>Eng yaxshi o'yinchilar</span></b><a href="leaderboard.html" class="small" data-i18n>Barchasi</a></div>
+            <div id="topPlayers"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="pb-2" id="ctaSection">
+    <div class="container">
+      <div class="hero rounded-4 p-4 p-md-5" style="padding-bottom:3rem!important">
+        <div class="row align-items-center g-3 position-relative" style="z-index:1">
+          <div class="col-lg-8"><h2 class="fw-800 mb-2" data-i18n>Bugun o'yin bormi? Hozir qo'shiling!</h2><p class="mb-0 opacity-75" data-i18n>Ro'yxatdan o'tish bepul va 1 daqiqa vaqt oladi.</p></div>
+          <div class="col-lg-4 d-flex gap-2 justify-content-lg-end flex-wrap">
+            <a href="register.html?role=player" class="btn btn-light btn-lg"><span data-i18n>O'yinchi bo'lish</span></a>
+            <a href="register.html?role=organizer" class="btn btn-accent btn-lg"><span data-i18n>E'lon berish</span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>

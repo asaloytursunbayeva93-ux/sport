@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bildirishnomalar — SportTop</title>
+  <meta name="description" content="Futbol, basketbol, voleybol va boshqa sport turlari bo'yicha yaqin atrofingizdagi o'yinlarni toping yoki jamoangizga o'yinchi yig'ing.">
+  <!-- Ijtimoiy tarmoqlarda ulashilganda chiqadigan kartochka (Open Graph / Twitter).
+       Hostingga joylagach og:image va og:url'ga to'liq manzil (https://...) yozing. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SportTop">
+  <meta property="og:locale" content="uz_UZ">
+  <meta property="og:title" content="Bildirishnomalar — SportTop">
+  <meta property="og:description" content="Futbol, basketbol, voleybol va boshqa sport turlari bo'yicha yaqin atrofingizdagi o'yinlarni toping yoki jamoangizga o'yinchi yig'ing.">
+  <meta property="og:image" content="img/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Bildirishnomalar — SportTop">
+  <meta name="twitter:description" content="Futbol, basketbol, voleybol va boshqa sport turlari bo'yicha yaqin atrofingizdagi o'yinlarni toping yoki jamoangizga o'yinchi yig'ing.">
+  <meta name="twitter:image" content="img/og-image.png">
+  <meta name="theme-color" content="#0f9d58">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icon-192.png">
+  <script>document.documentElement.dataset.bsTheme = localStorage.getItem("sporttop_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+  <div class="container" style="max-width:820px">
+    <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-2">
+      <div><h1 data-i18n>Bildirishnomalar</h1><div class="small-muted mt-1" id="sub"></div></div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-light" id="markAll"><i class="bi bi-check2-all"></i> <span data-i18n>Hammasini o'qildi</span></button>
+        <button class="btn btn-light text-danger" id="clearAll" title="Hammasini o'chirish" data-i18n-title><i class="bi bi-trash"></i></button>
+      </div>
+    </div>
+    <div class="alert alert-info d-flex gap-2 align-items-center d-none" id="tgTip">
+      <i class="bi bi-telegram fs-4"></i><div class="flex-grow-1 small" data-i18n>Telegram botni ulang — bildirishnomalar darhol telefoningizga keladi.</div>
+      <a href="settings.html#telegram" class="btn btn-sm btn-info text-white" data-i18n>Ulash</a>
+    </div>
+    <ul class="nav nav-pills gap-1 mb-3" id="filter">
+      <li class="nav-item"><button class="nav-link active" data-f="all" data-i18n>Barchasi</button></li>
+      <li class="nav-item"><button class="nav-link" data-f="unread" data-i18n>O'qilmagan</button></li>
+      <li class="nav-item"><button class="nav-link" data-f="games" data-i18n>O'yinlar</button></li>
+      <li class="nav-item"><button class="nav-link" data-f="social" data-i18n>So'rov va takliflar</button></li>
+    </ul>
+    <div class="st-card overflow-hidden"><div id="list"></div><div id="pager" class="border-top"></div></div>
+  </div>
+</main>
+  <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/api-http.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/pages/notifications.js"></script>
+</body>
+</html>

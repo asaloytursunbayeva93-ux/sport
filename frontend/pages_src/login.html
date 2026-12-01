@@ -1,0 +1,55 @@
+<!-- title=Kirish — SportTop;page=login;libs= -->
+<body>
+<main class="auth-wrap">
+  <div class="auth-art">
+    <div style="max-width:440px">
+      <div class="display-5 mb-3">⚽🏀🏐</div>
+      <h2 class="mb-3" data-i18n>Qaytganingizdan xursandmiz!</h2>
+      <p class="opacity-75 mb-4" data-i18n>Kirib, yangi o'yinlarni toping, so'rovlaringizni kuzating va jamoangizni yig'ing.</p>
+      <div class="d-grid gap-3">
+        <div class="d-flex gap-3 align-items-center"><i class="bi bi-check-circle-fill text-success fs-5"></i><span data-i18n>Yaqin atrofdagi o'yinlar xaritada</span></div>
+        <div class="d-flex gap-3 align-items-center"><i class="bi bi-check-circle-fill text-success fs-5"></i><span data-i18n>Telegram orqali tezkor bildirishnomalar</span></div>
+        <div class="d-flex gap-3 align-items-center"><i class="bi bi-check-circle-fill text-success fs-5"></i><span data-i18n>Reyting va ishonch tizimi</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="auth-form">
+    <div class="inner fade-in">
+      <h1 class="fw-800 mb-1" style="letter-spacing:-.8px" data-i18n>Tizimga kirish</h1>
+      <p class="text-body-secondary mb-4"><span data-i18n>Akkauntingiz yo'qmi?</span> <a href="register.html" class="fw-semibold" data-i18n>Ro'yxatdan o'ting</a></p>
+
+      <form id="loginForm" novalidate>
+        <div class="mb-3">
+          <label class="form-label fw-semibold" data-i18n>Email</label>
+          <div class="input-group"><span class="input-group-text"><i class="bi bi-envelope"></i></span>
+            <input type="email" class="form-control form-control-lg" id="email" placeholder="email@misol.uz" required autocomplete="email"></div>
+        </div>
+        <div class="mb-2">
+          <label class="form-label fw-semibold" data-i18n>Parol</label>
+          <div class="input-group"><span class="input-group-text"><i class="bi bi-lock"></i></span>
+            <input type="password" class="form-control form-control-lg" id="password" placeholder="••••••" required autocomplete="current-password">
+            <button class="btn btn-outline-secondary" type="button" id="togglePw" title="Parolni ko'rsatish" data-i18n-title><i class="bi bi-eye"></i></button></div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div class="form-check"><input class="form-check-input" type="checkbox" id="remember" checked><label class="form-check-label small" for="remember" data-i18n>Eslab qolish</label></div>
+          <a href="#" class="small" id="forgot" data-i18n>Parolni unutdingizmi?</a>
+        </div>
+        <div class="alert alert-danger py-2 small d-none" id="err"></div>
+        <button class="btn btn-primary btn-lg w-100" id="submitBtn"><span data-i18n>Kirish</span> <i class="bi bi-arrow-right"></i></button>
+      </form>
+
+      <div class="text-center my-4 small text-body-secondary position-relative"><span class="px-2 position-relative" style="background:var(--bs-body-bg);z-index:1" data-i18n>yoki demo akkaunt bilan kiring</span><hr class="position-absolute top-50 w-100 m-0"></div>
+      <div class="d-grid gap-2">
+        <div class="st-card st-card-hover p-3 d-flex align-items-center gap-3 demo-acc" data-email="tashkilotchi@sporttop.uz" data-pw="123456">
+          <div class="kpi p-0"><div class="ic ic-orange"><i class="bi bi-megaphone-fill"></i></div></div>
+          <div class="flex-grow-1"><b data-i18n>Tashkilotchi</b><div class="small text-body-secondary">tashkilotchi@sporttop.uz · 123456</div></div><i class="bi bi-chevron-right"></i></div>
+        <div class="st-card st-card-hover p-3 d-flex align-items-center gap-3 demo-acc" data-email="oyinchi@sporttop.uz" data-pw="123456">
+          <div class="kpi p-0"><div class="ic ic-green"><i class="bi bi-person-fill"></i></div></div>
+          <div class="flex-grow-1"><b data-i18n>O'yinchi</b><div class="small text-body-secondary">oyinchi@sporttop.uz · 123456</div></div><i class="bi bi-chevron-right"></i></div>
+        <div class="st-card st-card-hover p-3 d-flex align-items-center gap-3 demo-acc" data-email="admin@sporttop.uz" data-pw="admin123">
+          <div class="kpi p-0"><div class="ic ic-red"><i class="bi bi-shield-fill-check"></i></div></div>
+          <div class="flex-grow-1"><b data-i18n>Administrator</b><div class="small text-body-secondary">admin@sporttop.uz · admin123</div></div><i class="bi bi-chevron-right"></i></div>
+      </div>
+    </div>
+  </div>
+</main>

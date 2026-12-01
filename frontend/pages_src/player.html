@@ -1,0 +1,68 @@
+<!-- title=O'yinchi kabineti — SportTop;page=player;libs=chart -->
+<body>
+<main>
+  <div class="container">
+    <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div><div class="small-muted" id="greet"></div><h1 data-i18n>O'yinchi kabineti</h1></div>
+      <a href="games.html?near=1" class="btn btn-primary btn-lg"><i class="bi bi-geo-alt"></i> <span data-i18n>Yaqin o'yinlarni topish</span></a>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-3">
+        <div class="st-card p-2 dash-side position-sticky" style="top:84px">
+          <nav class="nav flex-column">
+            <a class="nav-link" href="#overview" data-tab="overview"><i class="bi bi-stars"></i><span data-i18n>Siz uchun</span></a>
+            <a class="nav-link" href="#games" data-tab="games"><i class="bi bi-calendar2-check"></i><span data-i18n>Mening o'yinlarim</span></a>
+            <a class="nav-link" href="#requests" data-tab="requests"><i class="bi bi-send"></i><span data-i18n>So'rovlarim</span><span class="badge rounded-pill bg-warning text-dark" id="cReq"></span></a>
+            <a class="nav-link" href="#invites" data-tab="invites"><i class="bi bi-envelope-heart"></i><span data-i18n>Takliflar</span><span class="badge rounded-pill bg-danger" id="cInv"></span></a>
+            <a class="nav-link" href="#favorites" data-tab="favorites"><i class="bi bi-heart"></i><span data-i18n>Sevimlilar</span></a>
+            <a class="nav-link" href="#stats" data-tab="stats"><i class="bi bi-graph-up"></i><span data-i18n>Statistika</span></a>
+            <hr class="my-2">
+            <a class="nav-link" href="settings.html#schedule"><i class="bi bi-calendar-week"></i><span data-i18n>Bo'sh vaqt jadvali</span></a>
+            <a class="nav-link" href="#" id="myProfile"><i class="bi bi-person"></i><span data-i18n>Mening profilim</span></a>
+            <a class="nav-link" href="settings.html"><i class="bi bi-gear"></i><span data-i18n>Sozlamalar</span></a>
+          </nav>
+        </div>
+      </div>
+      <div class="col-lg-9">
+        <!-- SIZ UCHUN -->
+        <section data-pane="overview">
+          <div class="row g-3 mb-4" id="kpis"></div>
+          <div id="nextGame" class="mb-4"></div>
+          <div id="pendingReviews"></div>
+          <div class="d-flex justify-content-between align-items-end mb-3">
+            <div><h5 class="fw-bold mb-0"><i class="bi bi-stars text-warning"></i> <span data-i18n>Siz uchun tavsiyalar</span></h5><div class="small text-body-secondary" data-i18n>Sport turingiz, darajangiz, joylashuvingiz va bo'sh vaqtingiz asosida</div></div>
+            <a href="settings.html#schedule" class="small" data-i18n>Sozlash</a>
+          </div>
+          <div class="row g-3" id="rec"></div>
+        </section>
+
+        <!-- O'YINLARIM -->
+        <section data-pane="games" class="d-none">
+          <ul class="nav nav-pills gap-1 mb-3" id="gScope">
+            <li class="nav-item"><button class="nav-link active" data-s="upcoming" data-i18n>Kelgusi</button></li>
+            <li class="nav-item"><button class="nav-link" data-s="past" data-i18n>O'tgan</button></li>
+          </ul>
+          <div class="row g-3" id="myGames"></div>
+        </section>
+
+        <!-- SO'ROVLAR -->
+        <section data-pane="requests" class="d-none"><div class="st-card" id="reqList"></div></section>
+
+        <!-- TAKLIFLAR -->
+        <section data-pane="invites" class="d-none"><div class="row g-3" id="invList"></div></section>
+
+        <!-- SEVIMLILAR -->
+        <section data-pane="favorites" class="d-none"><div class="row g-3" id="favList"></div></section>
+
+        <!-- STATISTIKA -->
+        <section data-pane="stats" class="d-none">
+          <div class="row g-4">
+            <div class="col-xl-7"><div class="st-card p-3 h-100"><b data-i18n>Oylik faollik</b><div style="height:260px" class="mt-2"><canvas id="chMonthly"></canvas></div></div></div>
+            <div class="col-xl-5"><div class="st-card p-3 h-100"><b data-i18n>Sport turlari bo'yicha</b><div style="height:260px" class="mt-2"><canvas id="chSport"></canvas></div></div></div>
+            <div class="col-12"><div class="st-card p-3"><b data-i18n>Yutuqlar</b><div class="row g-2 mt-1" id="badges"></div></div></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>

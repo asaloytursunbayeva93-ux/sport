@@ -1,0 +1,79 @@
+<!-- title=O'yinlar — SportTop;page=games;libs=leaflet -->
+<body>
+<main>
+  <div class="container">
+    <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <nav><ol class="breadcrumb"><li class="breadcrumb-item"><a href="index.html" data-i18n>Bosh sahifa</a></li><li class="breadcrumb-item active" data-i18n>O'yinlar</li></ol></nav>
+        <h1 data-i18n>O'yin e'lonlari</h1>
+        <div class="small-muted mt-1"><span id="resultCount">…</span></div>
+      </div>
+      <div class="d-flex gap-2 align-items-center flex-wrap">
+        <button class="btn btn-outline-secondary d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#filters"><i class="bi bi-sliders"></i> <span data-i18n>Filtrlar</span> <span class="badge bg-primary d-none" id="filterCount"></span></button>
+        <select class="form-select w-auto" id="sort">
+          <option value="soon">Eng yaqin vaqt</option><option value="new">Eng yangi</option><option value="near">Eng yaqin masofa</option>
+          <option value="spots">Ko'p bo'sh joy</option><option value="price">Arzonroq</option><option value="popular">Ommabop</option>
+        </select>
+        <div class="btn-group view-toggle">
+          <button class="btn btn-outline-primary" data-view="list" title="Ro'yxat" data-i18n-title><i class="bi bi-grid-3x2-gap"></i></button>
+          <button class="btn btn-outline-primary" data-view="map" title="Xarita" data-i18n-title><i class="bi bi-map"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- FILTRLAR -->
+      <div class="col-lg-3">
+        <div class="offcanvas-lg offcanvas-start" tabindex="-1" id="filters">
+          <div class="offcanvas-header"><h5 class="offcanvas-title fw-bold" data-i18n>Filtrlar</h5><button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#filters"></button></div>
+          <div class="offcanvas-body p-lg-0">
+            <div class="st-card p-3 filter-panel w-100">
+              <div class="mb-3">
+                <div class="input-group"><span class="input-group-text"><i class="bi bi-search"></i></span><input class="form-control" id="q" placeholder="Qidirish..." data-i18n-ph></div>
+              </div>
+              <div class="btn-group w-100 mb-3" role="group">
+                <input type="radio" class="btn-check" name="scope" id="scopeUp" value="upcoming" checked><label class="btn btn-outline-primary btn-sm" for="scopeUp" data-i18n>Kelgusi</label>
+                <input type="radio" class="btn-check" name="scope" id="scopePast" value="past"><label class="btn btn-outline-primary btn-sm" for="scopePast" data-i18n>O'tgan</label>
+              </div>
+              <div class="mb-3"><label class="form-label" data-i18n>Sport turi</label><div class="d-flex flex-wrap gap-1" id="fSports"></div></div>
+              <div class="mb-3"><label class="form-label" data-i18n>Viloyat / shahar</label><select class="form-select form-select-sm" id="fRegion"><option value="" data-i18n>Barcha hududlar</option></select></div>
+              <div class="mb-3"><label class="form-label" data-i18n>Tuman</label><select class="form-select form-select-sm" id="fDistrict"><option value="" data-i18n>Barcha tumanlar</option></select></div>
+              <div class="mb-3"><label class="form-label" data-i18n>Daraja</label>
+                <select class="form-select form-select-sm" id="fLevel"><option value="" data-i18n>Har qanday</option><option value="beginner"></option><option value="intermediate"></option><option value="pro"></option></select></div>
+              <div class="mb-3"><label class="form-label" data-i18n>Sana</label>
+                <div class="d-flex flex-wrap gap-1 mb-2" id="quickDates">
+                  <span class="chip chip-select" data-qd="today" data-i18n>Bugun</span><span class="chip chip-select" data-qd="tomorrow" data-i18n>Ertaga</span>
+                  <span class="chip chip-select" data-qd="weekend" data-i18n>Dam olish kunlari</span><span class="chip chip-select" data-qd="week" data-i18n>7 kun</span>
+                </div>
+                <div class="d-flex gap-1"><input type="date" class="form-control form-control-sm" id="fFrom" aria-label="Sanadan" title="Sanadan" data-i18n-title><input type="date" class="form-control form-control-sm" id="fTo" aria-label="Sanagacha" title="Sanagacha" data-i18n-title></div>
+              </div>
+              <div class="mb-3"><label class="form-label" data-i18n>Kun vaqti</label>
+                <select class="form-select form-select-sm" id="fTime"><option value="" data-i18n>Istalgan</option></select></div>
+              <div class="mb-3">
+                <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="fFree"><label class="form-check-label small" for="fFree" data-i18n>Faqat bo'sh joyi borlar</label></div>
+                <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="fFreeEntry"><label class="form-check-label small" for="fFreeEntry" data-i18n>Faqat bepul o'yinlar</label></div>
+              </div>
+              <div class="mb-3 p-2 rounded-3" style="background:var(--st-muted-bg)">
+                <div class="form-check form-switch mb-1"><input class="form-check-input" type="checkbox" id="fNear"><label class="form-check-label small fw-semibold" for="fNear"><i class="bi bi-crosshair"></i> <span data-i18n>Yaqin atrofdagi o'yinlar</span></label></div>
+                <div id="radiusBox" class="d-none"><label class="small d-flex justify-content-between"><span data-i18n>Radius</span><b id="radiusVal">5 km</b></label><input type="range" class="form-range" min="1" max="15" value="5" id="fRadius"></div>
+              </div>
+              <button class="btn btn-light w-100" id="resetFilters"><i class="bi bi-arrow-counterclockwise"></i> <span data-i18n>Filtrlarni tozalash</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NATIJALAR -->
+      <div class="col-lg-9">
+        <div id="listView">
+          <div class="row g-3" id="grid"></div>
+          <div class="text-center mt-4"><button class="btn btn-outline-primary d-none" id="loadMore"><span data-i18n>Ko'proq yuklash</span> <i class="bi bi-chevron-down"></i></button></div>
+        </div>
+        <div id="mapView" class="d-none">
+          <div class="map-legend mb-2" id="legend"></div>
+          <div id="map" class="map tall"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>

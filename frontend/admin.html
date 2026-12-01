@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin panel — SportTop</title>
+  <meta name="description" content="Futbol, basketbol, voleybol va boshqa sport turlari bo'yicha yaqin atrofingizdagi o'yinlarni toping yoki jamoangizga o'yinchi yig'ing.">
+  <!-- Ijtimoiy tarmoqlarda ulashilganda chiqadigan kartochka (Open Graph / Twitter).
+       Hostingga joylagach og:image va og:url'ga to'liq manzil (https://...) yozing. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SportTop">
+  <meta property="og:locale" content="uz_UZ">
+  <meta property="og:title" content="Admin panel — SportTop">
+  <meta property="og:description" content="Futbol, basketbol, voleybol va boshqa sport turlari bo'yicha yaqin atrofingizdagi o'yinlarni toping yoki jamoangizga o'yinchi yig'ing.">
+  <meta property="og:image" content="img/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Admin panel — SportTop">
+  <meta name="twitter:description" content="Futbol, basketbol, voleybol va boshqa sport turlari bo'yicha yaqin atrofingizdagi o'yinlarni toping yoki jamoangizga o'yinchi yig'ing.">
+  <meta name="twitter:image" content="img/og-image.png">
+  <meta name="theme-color" content="#0f9d58">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icon-192.png">
+  <script>document.documentElement.dataset.bsTheme = localStorage.getItem("sporttop_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+  <div class="container-xxl px-3 px-lg-4">
+    <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div><div class="small-muted"><i class="bi bi-shield-fill-check text-danger"></i> <span data-i18n>Administrator</span></div><h1 data-i18n>Admin panel</h1></div>
+      <div class="small-muted" id="now"></div>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-2">
+        <div class="st-card p-2 dash-side position-sticky" style="top:84px">
+          <nav class="nav flex-column">
+            <a class="nav-link" href="#overview" data-tab="overview"><i class="bi bi-speedometer2"></i><span data-i18n>Statistika</span></a>
+            <a class="nav-link" href="#users" data-tab="users"><i class="bi bi-people"></i><span data-i18n>Foydalanuvchilar</span></a>
+            <a class="nav-link" href="#games" data-tab="games"><i class="bi bi-calendar2-week"></i><span data-i18n>E'lonlar</span></a>
+            <a class="nav-link" href="#reports" data-tab="reports"><i class="bi bi-flag"></i><span data-i18n>Shikoyatlar</span><span class="badge rounded-pill bg-danger" id="cRep"></span></a>
+            <a class="nav-link" href="#sports" data-tab="sports"><i class="bi bi-dribbble"></i><span data-i18n>Sport turlari</span></a>
+            <a class="nav-link" href="#system" data-tab="system"><i class="bi bi-gear"></i><span data-i18n>Tizim</span></a>
+          </nav>
+        </div>
+      </div>
+      <div class="col-lg-10">
+        <!-- STATISTIKA -->
+        <section data-pane="overview">
+          <div class="row g-3 mb-4" id="kpis"></div>
+          <div class="row g-4 mb-4">
+            <div class="col-xl-8"><div class="st-card p-3 h-100"><div class="d-flex justify-content-between"><b data-i18n>Yaqin 14 kundagi o'yinlar</b></div><div style="height:260px" class="mt-2"><canvas id="chDays"></canvas></div></div></div>
+            <div class="col-xl-4"><div class="st-card p-3 h-100"><b data-i18n>Sport turlari ulushi</b><div style="height:260px" class="mt-2"><canvas id="chSport"></canvas></div></div></div>
+            <div class="col-xl-6"><div class="st-card p-3 h-100"><b data-i18n>Ro'yxatdan o'tishlar (6 oy)</b><div style="height:260px" class="mt-2"><canvas id="chReg"></canvas></div></div></div>
+            <div class="col-xl-6"><div class="st-card p-3 h-100"><b data-i18n>Tumanlar bo'yicha e'lonlar</b><div style="height:260px" class="mt-2"><canvas id="chDist"></canvas></div></div></div>
+          </div>
+        </section>
+
+        <!-- FOYDALANUVCHILAR -->
+        <section data-pane="users" class="d-none">
+          <div class="st-card">
+            <div class="p-3 d-flex flex-wrap gap-2 border-bottom">
+              <div class="input-group" style="max-width:300px"><span class="input-group-text"><i class="bi bi-search"></i></span><input class="form-control" id="uQ" placeholder="Ism yoki email..." data-i18n-ph></div>
+              <select class="form-select w-auto" id="uRole"><option value="" data-i18n>Barcha rollar</option><option value="player" data-i18n>O'yinchi</option><option value="organizer" data-i18n>Tashkilotchi</option><option value="admin" data-i18n>Administrator</option></select>
+              <select class="form-select w-auto" id="uState"><option value="" data-i18n>Barcha holatlar</option><option value="active" data-i18n>Faol</option><option value="blocked" data-i18n>Bloklangan</option></select>
+              <span class="ms-auto small-muted align-self-center" id="uCount"></span>
+            </div>
+            <div class="table-responsive"><table class="table table-st table-hover"><thead><tr>
+              <th data-i18n>Foydalanuvchi</th><th data-i18n>Rol</th><th data-i18n>Tuman</th><th data-i18n>Reyting</th><th data-i18n>Ishonch</th><th data-i18n>Ro'yxatdan o'tgan</th><th data-i18n>Holat</th><th></th>
+            </tr></thead><tbody id="uBody"></tbody></table></div>
+            <div id="uPager" class="border-top"></div>
+          </div>
+        </section>
+
+        <!-- E'LONLAR -->
+        <section data-pane="games" class="d-none">
+          <div class="st-card">
+            <div class="p-3 d-flex flex-wrap gap-2 border-bottom">
+              <div class="input-group" style="max-width:300px"><span class="input-group-text"><i class="bi bi-search"></i></span><input class="form-control" id="gQ" placeholder="Sarlavha yoki manzil..." data-i18n-ph></div>
+              <select class="form-select w-auto" id="gStatus"><option value="" data-i18n>Barcha holatlar</option><option value="open" data-i18n>Ochiq</option><option value="full" data-i18n>To'lgan</option><option value="finished" data-i18n>Yakunlangan</option><option value="cancelled" data-i18n>Bekor qilingan</option></select>
+              <select class="form-select w-auto" id="gSport"><option value="" data-i18n>Barcha sportlar</option></select>
+              <span class="ms-auto small-muted align-self-center" id="gCount"></span>
+            </div>
+            <div class="table-responsive"><table class="table table-st table-hover"><thead><tr>
+              <th data-i18n>E'lon</th><th data-i18n>Tashkilotchi</th><th data-i18n>Sana</th><th data-i18n>Tuman</th><th data-i18n>O'yinchilar</th><th data-i18n>Holat</th><th></th>
+            </tr></thead><tbody id="gBody"></tbody></table></div>
+            <div id="gPager" class="border-top"></div>
+          </div>
+        </section>
+
+        <!-- SHIKOYATLAR -->
+        <section data-pane="reports" class="d-none">
+          <ul class="nav nav-pills gap-1 mb-3" id="rFilter">
+            <li class="nav-item"><button class="nav-link active" data-r="open" data-i18n>Ochiq</button></li>
+            <li class="nav-item"><button class="nav-link" data-r="resolved" data-i18n>Hal qilingan</button></li>
+            <li class="nav-item"><button class="nav-link" data-r="" data-i18n>Barchasi</button></li>
+          </ul>
+          <div class="st-card" id="repList"></div>
+        </section>
+
+        <!-- SPORT TURLARI -->
+        <section data-pane="sports" class="d-none">
+          <div class="row g-4">
+            <div class="col-xl-7"><div class="st-card" id="sportList"></div></div>
+            <div class="col-xl-5"><div class="st-card p-3">
+              <h6 class="fw-bold mb-3" data-i18n>Yangi sport turi</h6>
+              <form id="sportForm" class="row g-2">
+                <div class="col-3"><label class="form-label small" data-i18n>Belgi</label><input class="form-control text-center" id="sEmoji" value="🏅" maxlength="4"></div>
+                <div class="col-9"><label class="form-label small" data-i18n>Nomi (o'zbekcha)</label><input class="form-control" id="sUz" required></div>
+                <div class="col-6"><label class="form-label small" data-i18n>Ruscha</label><input class="form-control" id="sRu"></div>
+                <div class="col-6"><label class="form-label small" data-i18n>Inglizcha</label><input class="form-control" id="sEn"></div>
+                <div class="col-12"><label class="form-label small" data-i18n>Pozitsiyalar (vergul bilan)</label><input class="form-control" id="sPos" placeholder="Hujumchi, Himoyachi"></div>
+                <div class="col-4"><label class="form-label small" data-i18n>Rang</label><input type="color" class="form-control form-control-color w-100" id="sColor" value="#0f9d58"></div>
+                <div class="col-8 d-flex align-items-end"><button class="btn btn-primary w-100"><i class="bi bi-plus-lg"></i> <span data-i18n>Qo'shish</span></button></div>
+              </form>
+            </div></div>
+          </div>
+        </section>
+
+        <!-- TIZIM -->
+        <section data-pane="system" class="d-none">
+          <div class="row g-4">
+            <div class="col-md-6"><div class="st-card p-4 h-100">
+              <h6 class="fw-bold"><i class="bi bi-database"></i> <span data-i18n>Demo ma'lumotlar</span></h6>
+              <p class="small-muted" data-i18n>Barcha ma'lumotlarni boshlang'ich (demo) holatga qaytaradi. Backend ulangach bu bo'lim olib tashlanadi.</p>
+              <button class="btn btn-outline-danger" id="resetDemo"><i class="bi bi-arrow-counterclockwise"></i> <span data-i18n>Demo ma'lumotlarni tiklash</span></button>
+            </div></div>
+            <div class="col-md-6"><div class="st-card p-4 h-100">
+              <h6 class="fw-bold"><i class="bi bi-download"></i> <span data-i18n>Eksport</span></h6>
+              <p class="small-muted" data-i18n>Foydalanuvchilar va e'lonlar ro'yxatini CSV (Excel) formatida yuklab oling.</p>
+              <div class="d-flex gap-2 flex-wrap"><button class="btn btn-outline-primary" data-export="users"><i class="bi bi-filetype-csv"></i> <span data-i18n>Foydalanuvchilar</span></button><button class="btn btn-outline-primary" data-export="games"><i class="bi bi-filetype-csv"></i> <span data-i18n>E'lonlar</span></button></div>
+            </div></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+  <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="vendor/chartjs/chart.umd.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/api-http.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/pages/admin.js"></script>
+</body>
+</html>

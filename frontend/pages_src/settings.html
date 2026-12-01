@@ -1,0 +1,92 @@
+<!-- title=Sozlamalar — SportTop;page=settings;libs= -->
+<body>
+<main>
+  <div class="container" style="max-width:1050px">
+    <div class="page-head"><h1 data-i18n>Sozlamalar</h1></div>
+    <div class="row g-4">
+      <div class="col-lg-3">
+        <div class="st-card p-2 dash-side position-sticky" style="top:84px">
+          <nav class="nav flex-column" id="tabs">
+            <a class="nav-link active" href="#profile" data-tab="profile"><i class="bi bi-person"></i><span data-i18n>Profil</span></a>
+            <a class="nav-link" href="#schedule" data-tab="schedule" data-role="player,organizer"><i class="bi bi-calendar-week"></i><span data-i18n>Bo'sh vaqtlar</span></a>
+            <a class="nav-link" href="#telegram" data-tab="telegram" data-role="player,organizer"><i class="bi bi-telegram"></i><span data-i18n>Telegram bot</span></a>
+            <a class="nav-link" href="#security" data-tab="security"><i class="bi bi-shield-lock"></i><span data-i18n>Xavfsizlik</span></a>
+            <a class="nav-link" href="#appearance" data-tab="appearance"><i class="bi bi-palette"></i><span data-i18n>Ko'rinish va til</span></a>
+          </nav>
+        </div>
+      </div>
+      <div class="col-lg-9">
+        <!-- PROFIL -->
+        <section data-pane="profile" class="st-card p-3 p-md-4">
+          <h5 class="fw-bold mb-3" data-i18n>Shaxsiy ma'lumotlar</h5>
+          <form id="profileForm" novalidate>
+            <div class="d-flex align-items-center gap-3 mb-4" id="avatarRow"></div>
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label fw-semibold" data-i18n>To'liq ism</label><input class="form-control" id="name"><div class="invalid-feedback" data-i18n>Ism kamida 3 ta belgidan iborat bo'lsin</div></div>
+              <div class="col-md-6"><label class="form-label fw-semibold" data-i18n>Email</label><input type="email" class="form-control" id="email"><div class="invalid-feedback" data-i18n>Email noto'g'ri formatda</div></div>
+              <div class="col-md-6"><label class="form-label fw-semibold" data-i18n>Telefon</label><input class="form-control" id="phone" placeholder="+998 90 123 45 67"></div>
+              <div class="col-md-6"><label class="form-label fw-semibold" data-i18n>Tuman</label><select class="form-select" id="district"></select></div>
+              <div class="col-12 role-only" data-role="player,organizer"><label class="form-label fw-semibold" data-i18n>O'zim haqimda</label><textarea class="form-control" id="bio" rows="3" maxlength="300"></textarea></div>
+              <div class="col-12 role-only" data-role="player,organizer"><label class="form-label fw-semibold" data-i18n>Sport turlari</label><div class="d-flex flex-wrap gap-2" id="sports"></div></div>
+              <div class="col-md-6 role-only" data-role="player,organizer"><label class="form-label fw-semibold" data-i18n>Darajangiz</label><select class="form-select" id="level"></select></div>
+              <div class="col-md-6 role-only" data-role="player"><label class="form-label fw-semibold" data-i18n>Asosiy pozitsiya</label><input class="form-control" id="position" list="posList" placeholder="Masalan: Hujumchi" data-i18n-ph><datalist id="posList"></datalist></div>
+            </div>
+            <div class="d-flex justify-content-end gap-2 mt-4"><button class="btn btn-primary px-4" id="saveProfile"><i class="bi bi-check-lg"></i> <span data-i18n>Saqlash</span></button></div>
+          </form>
+        </section>
+
+        <!-- BO'SH VAQT -->
+        <section data-pane="schedule" class="st-card p-3 p-md-4 d-none">
+          <h5 class="fw-bold mb-1" data-i18n>Bo'sh vaqt jadvali</h5>
+          <p class="small-muted" data-i18n>Qaysi kun va vaqtlarda o'ynay olishingizni belgilang. Tizim shunga qarab sizga mos o'yinlarni tavsiya qiladi, tashkilotchilar esa sizni topa oladi.</p>
+          <div class="d-flex gap-2 mb-3 flex-wrap">
+            <button class="btn btn-sm btn-light" data-preset="evenings" data-i18n>Ish kunlari kechqurun</button>
+            <button class="btn btn-sm btn-light" data-preset="weekend" data-i18n>Dam olish kunlari</button>
+            <button class="btn btn-sm btn-light" data-preset="all" data-i18n>Hammasi</button>
+            <button class="btn btn-sm btn-light" data-preset="none" data-i18n>Tozalash</button>
+          </div>
+          <div id="availGrid" class="avail-grid mb-3"></div>
+          <div class="d-flex justify-content-between align-items-center"><span class="small text-body-secondary" id="availCount"></span><button class="btn btn-primary px-4" id="saveAvail"><i class="bi bi-check-lg"></i> <span data-i18n>Saqlash</span></button></div>
+        </section>
+
+        <!-- TELEGRAM -->
+        <section data-pane="telegram" class="st-card p-3 p-md-4 d-none" id="tgPane"></section>
+
+        <!-- XAVFSIZLIK -->
+        <section data-pane="security" class="st-card p-3 p-md-4 d-none">
+          <h5 class="fw-bold mb-3" data-i18n>Parolni o'zgartirish</h5>
+          <form id="pwForm" style="max-width:420px">
+            <div class="mb-3"><label class="form-label fw-semibold" data-i18n>Joriy parol</label><input type="password" class="form-control" id="oldPw" autocomplete="current-password"></div>
+            <div class="mb-3"><label class="form-label fw-semibold" data-i18n>Yangi parol</label><input type="password" class="form-control" id="newPw" autocomplete="new-password"></div>
+            <div class="mb-3"><label class="form-label fw-semibold" data-i18n>Yangi parolni takrorlang</label><input type="password" class="form-control" id="newPw2" autocomplete="new-password"><div class="invalid-feedback" data-i18n>Parollar mos emas</div></div>
+            <button class="btn btn-primary"><i class="bi bi-key"></i> <span data-i18n>Parolni yangilash</span></button>
+          </form>
+          <hr class="my-4">
+          <h6 class="fw-bold" data-i18n>Sessiya</h6>
+          <p class="small-muted" data-i18n>Barcha qurilmalardan chiqish uchun quyidagi tugmani bosing.</p>
+          <button class="btn btn-outline-danger" onclick="logout()"><i class="bi bi-box-arrow-right"></i> <span data-i18n>Tizimdan chiqish</span></button>
+        </section>
+
+        <!-- KO'RINISH -->
+        <section data-pane="appearance" class="st-card p-3 p-md-4 d-none">
+          <h5 class="fw-bold mb-3" data-i18n>Tema</h5>
+          <div class="row g-3 mb-4" style="max-width:480px">
+            <div class="col-6"><div class="role-card text-center" data-theme="light"><i class="bi bi-sun fs-2"></i><div class="fw-semibold" data-i18n>Yorug'</div></div></div>
+            <div class="col-6"><div class="role-card text-center" data-theme="dark"><i class="bi bi-moon-stars fs-2"></i><div class="fw-semibold" data-i18n>Qorong'i</div></div></div>
+          </div>
+          <h5 class="fw-bold mb-3" data-i18n>Til</h5>
+          <div class="row g-3" style="max-width:480px">
+            <div class="col-4"><div class="role-card text-center" data-lang="uz"><div class="fs-3">🇺🇿</div><div class="small fw-semibold">O'zbekcha</div></div></div>
+            <div class="col-4"><div class="role-card text-center" data-lang="ru"><div class="fs-3">🇷🇺</div><div class="small fw-semibold">Русский</div></div></div>
+            <div class="col-4"><div class="role-card text-center" data-lang="en"><div class="fs-3">🇬🇧</div><div class="small fw-semibold">English</div></div></div>
+          </div>
+          <hr class="my-4">
+          <h5 class="fw-bold mb-2"><i class="bi bi-phone"></i> <span data-i18n>Ilova sifatida o'rnatish</span></h5>
+          <p class="small-muted" data-i18n>SportTop'ni telefoningiz yoki kompyuteringizga ilova kabi o'rnating — tezroq ochiladi va internet sust bo'lsa ham ishlaydi.</p>
+          <button class="btn btn-outline-primary" id="installBtn"><i class="bi bi-download"></i> <span data-i18n>O'rnatish</span></button>
+          <div class="small text-body-secondary mt-2 d-none" id="installHint" data-i18n>Brauzer menyusidan "Bosh ekranga qo'shish" (Add to Home screen) ni tanlang.</div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>

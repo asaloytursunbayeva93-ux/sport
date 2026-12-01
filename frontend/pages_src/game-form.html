@@ -1,0 +1,87 @@
+<!-- title=E'lon berish — SportTop;page=game-form;libs=leaflet -->
+<body>
+<main>
+  <div class="container" style="max-width:1100px">
+    <div class="page-head">
+      <nav><ol class="breadcrumb"><li class="breadcrumb-item"><a href="organizer.html" data-i18n>Kabinet</a></li><li class="breadcrumb-item active" id="bc" data-i18n>Yangi e'lon</li></ol></nav>
+      <h1 id="formTitle" data-i18n>Yangi o'yin e'loni</h1>
+    </div>
+    <form id="gameForm" novalidate>
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <div class="st-card p-3 p-md-4 mb-4">
+            <h5 class="fw-bold mb-3"><span class="step-num d-inline-grid me-2" style="width:28px;height:28px;font-size:.85rem">1</span><span data-i18n>Asosiy ma'lumotlar</span></h5>
+            <label class="form-label fw-semibold" data-i18n>Sport turi</label>
+            <div class="row g-2 mb-3" id="sportPick"></div>
+            <div class="mb-3"><label class="form-label fw-semibold" data-i18n>Sarlavha</label>
+              <input class="form-control" id="title" maxlength="80" placeholder="Masalan: Kechki mini-futbol 5x5" data-i18n-ph>
+              <div class="invalid-feedback" data-i18n>Sarlavha kamida 4 ta belgi bo'lsin</div>
+              <div class="d-flex flex-wrap gap-1 mt-2" id="titleIdeas"></div></div>
+            <div class="mb-3"><span class="form-label fw-semibold d-block"><span data-i18n>Maydon rasmi</span> <span class="small text-body-secondary fw-normal" data-i18n>(ixtiyoriy)</span></span>
+              <label class="upload-box d-block mb-0" id="imgBox" for="imgFile">
+                <div id="imgEmpty"><i class="bi bi-image fs-2 text-body-tertiary"></i><div class="small"><b data-i18n>Rasm tanlang</b> <span class="text-body-secondary" data-i18n>yoki shu yerga tashlang</span></div><div class="small text-body-tertiary">JPG, PNG, WEBP · ≤ 10 MB</div></div>
+                <img id="imgPreview" class="d-none" alt="">
+                <input type="file" id="imgFile" accept="image/*" class="d-none">
+              </label>
+              <button type="button" class="btn btn-sm btn-light text-danger mt-2 d-none" id="imgRemove"><i class="bi bi-trash"></i> <span data-i18n>Rasmni olib tashlash</span></button>
+            </div>
+            <div class="mb-1"><label class="form-label fw-semibold" data-i18n>Tavsif</label>
+              <textarea class="form-control" id="description" rows="4" maxlength="600" placeholder="O'yin qoidalari, forma, to'lov tartibi va boshqa muhim ma'lumotlar..." data-i18n-ph></textarea>
+              <div class="form-text text-end"><span id="descCount">0</span>/600</div></div>
+          </div>
+
+          <div class="st-card p-3 p-md-4 mb-4">
+            <h5 class="fw-bold mb-3"><span class="step-num d-inline-grid me-2" style="width:28px;height:28px;font-size:.85rem">2</span><span data-i18n>Vaqt</span></h5>
+            <div class="row g-3">
+              <div class="col-sm-6"><label class="form-label fw-semibold" data-i18n>Sana</label><input type="date" class="form-control" id="date"><div class="invalid-feedback" data-i18n>Kelajakdagi sanani tanlang</div></div>
+              <div class="col-sm-3 col-6"><label class="form-label fw-semibold" data-i18n>Boshlanish</label><input type="time" class="form-control" id="time" value="19:00"></div>
+              <div class="col-sm-3 col-6"><label class="form-label fw-semibold" data-i18n>Davomiyligi</label>
+                <select class="form-select" id="duration"><option value="60">1 soat</option><option value="90" selected>1.5 soat</option><option value="120">2 soat</option><option value="180">3 soat</option></select></div>
+              <div class="col-12"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="recurring"><label class="form-check-label" for="recurring"><b data-i18n>Har hafta takrorlanadi</b> <span class="small text-body-secondary" data-i18n>— doimiy o'yinlar uchun</span></label></div></div>
+            </div>
+          </div>
+
+          <div class="st-card p-3 p-md-4 mb-4">
+            <h5 class="fw-bold mb-3"><span class="step-num d-inline-grid me-2" style="width:28px;height:28px;font-size:.85rem">3</span><span data-i18n>Joylashuv</span></h5>
+            <div class="row g-3 mb-3">
+              <div class="col-sm-5"><label class="form-label fw-semibold" data-i18n>Tuman</label><select class="form-select" id="district"></select></div>
+              <div class="col-sm-7"><label class="form-label fw-semibold" data-i18n>Maydon / manzil</label><input class="form-control" id="address" placeholder="Masalan: Chilonzor 9-kvartal sun'iy maydon" data-i18n-ph><div class="invalid-feedback" data-i18n>Manzilni kiriting</div></div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-2 small">
+              <span class="text-body-secondary"><i class="bi bi-hand-index"></i> <span data-i18n>Xaritada maydon joyini bosib belgilang</span></span>
+              <button type="button" class="btn btn-sm btn-light" id="myLocBtn"><i class="bi bi-crosshair"></i> <span data-i18n>Mening joylashuvim</span></button>
+            </div>
+            <div id="pickMap" class="map"></div>
+            <div class="small mt-2" id="coords"><span class="text-danger" data-i18n>Joy hali belgilanmagan</span></div>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="st-card p-3 p-md-4 mb-4">
+            <h5 class="fw-bold mb-3"><span class="step-num d-inline-grid me-2" style="width:28px;height:28px;font-size:.85rem">4</span><span data-i18n>O'yinchilar</span></h5>
+            <div class="mb-3"><label class="form-label fw-semibold d-flex justify-content-between"><span data-i18n>Jami o'yinchilar soni</span><b id="neededVal">10</b></label>
+              <div class="d-flex gap-2 align-items-center"><button type="button" class="btn btn-light" id="minus" title="Kamaytirish" data-i18n-title><i class="bi bi-dash"></i></button><input type="range" class="form-range flex-grow-1" id="needed" min="2" max="30" value="10"><button type="button" class="btn btn-light" id="plus" title="Ko'paytirish" data-i18n-title><i class="bi bi-plus"></i></button></div>
+              <div class="form-text" id="neededHint"></div></div>
+            <div class="mb-3"><label class="form-label fw-semibold" data-i18n>Talab qilinadigan daraja</label>
+              <div class="d-flex flex-wrap gap-2" id="levelPick"></div></div>
+            <div class="mb-3" id="posWrap"><label class="form-label fw-semibold"><span data-i18n>Kerakli pozitsiyalar</span> <span class="small text-body-secondary fw-normal" data-i18n>(ixtiyoriy)</span></label>
+              <div class="position-chip-input" id="posPick"></div></div>
+            <div class="mb-1"><label class="form-label fw-semibold" data-i18n>Ishtirok narxi (bir kishi uchun)</label>
+              <div class="input-group"><input type="number" class="form-control" id="price" min="0" step="1000" value="0"><span class="input-group-text" data-i18n>so'm</span></div>
+              <div class="d-flex gap-1 mt-2 flex-wrap"><span class="chip chip-select" data-price="0" data-i18n>Bepul</span><span class="chip chip-select" data-price="15000">15 000</span><span class="chip chip-select" data-price="25000">25 000</span><span class="chip chip-select" data-price="40000">40 000</span></div></div>
+          </div>
+
+          <!-- Jonli ko'rinish -->
+          <div class="mb-2 small fw-semibold text-body-secondary"><i class="bi bi-eye"></i> <span data-i18n>Oldindan ko'rish</span></div>
+          <div id="preview" class="mb-4"></div>
+
+          <div class="alert alert-danger small d-none" id="err"></div>
+          <div class="d-grid gap-2">
+            <button class="btn btn-primary btn-lg shadow" id="submitBtn"><i class="bi bi-megaphone"></i> <span id="submitLbl" data-i18n>E'lonni joylash</span></button>
+            <a href="organizer.html" class="btn btn-light" data-i18n>Bekor qilish</a>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</main>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tashkilotchi kabineti — SportTop</title>
+  <meta name="description" content="Futbol, basketbol, voleybol va boshqa sport turlari bo'yicha yaqin atrofingizdagi o'yinlarni toping yoki jamoangizga o'yinchi yig'ing.">
+  <!-- Ijtimoiy tarmoqlarda ulashilganda chiqadigan kartochka (Open Graph / Twitter).
+       Hostingga joylagach og:image va og:url'ga to'liq manzil (https://...) yozing. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SportTop">
+  <meta property="og:locale" content="uz_UZ">
+  <meta property="og:title" content="Tashkilotchi kabineti — SportTop">
+  <meta property="og:description" content="Futbol, basketbol, voleybol va boshqa sport turlari bo'yicha yaqin atrofingizdagi o'yinlarni toping yoki jamoangizga o'yinchi yig'ing.">
+  <meta property="og:image" content="img/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Tashkilotchi kabineti — SportTop">
+  <meta name="twitter:description" content="Futbol, basketbol, voleybol va boshqa sport turlari bo'yicha yaqin atrofingizdagi o'yinlarni toping yoki jamoangizga o'yinchi yig'ing.">
+  <meta name="twitter:image" content="img/og-image.png">
+  <meta name="theme-color" content="#0f9d58">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icon-192.png">
+  <script>document.documentElement.dataset.bsTheme = localStorage.getItem("sporttop_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+  <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+  <div class="container">
+    <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div><div class="small-muted" id="greet"></div><h1 data-i18n>Tashkilotchi kabineti</h1></div>
+      <a href="game-form.html" class="btn btn-accent btn-lg"><i class="bi bi-plus-lg"></i> <span data-i18n>Yangi e'lon</span></a>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-3">
+        <div class="st-card p-2 dash-side position-sticky" style="top:84px">
+          <nav class="nav flex-column">
+            <a class="nav-link" href="#overview" data-tab="overview"><i class="bi bi-grid-1x2"></i><span data-i18n>Umumiy ko'rinish</span></a>
+            <a class="nav-link" href="#games" data-tab="games"><i class="bi bi-calendar2-week"></i><span data-i18n>Mening e'lonlarim</span><span class="badge rounded-pill bg-secondary-subtle text-body" id="cGames"></span></a>
+            <a class="nav-link" href="#requests" data-tab="requests"><i class="bi bi-inbox"></i><span data-i18n>Kelgan so'rovlar</span><span class="badge rounded-pill bg-danger" id="cReq"></span></a>
+            <a class="nav-link" href="#invites" data-tab="invites"><i class="bi bi-envelope-paper"></i><span data-i18n>Yuborilgan takliflar</span></a>
+            <a class="nav-link" href="players.html"><i class="bi bi-people"></i><span data-i18n>O'yinchi qidirish</span></a>
+            <hr class="my-2">
+            <a class="nav-link" href="#" id="myProfile"><i class="bi bi-person"></i><span data-i18n>Mening profilim</span></a>
+            <a class="nav-link" href="settings.html"><i class="bi bi-gear"></i><span data-i18n>Sozlamalar</span></a>
+          </nav>
+        </div>
+      </div>
+      <div class="col-lg-9">
+        <!-- UMUMIY -->
+        <section data-pane="overview">
+          <div class="row g-3 mb-4" id="kpis"></div>
+          <div class="row g-4 mb-4">
+            <div class="col-xl-7"><div class="st-card p-3"><div class="d-flex justify-content-between mb-2"><b data-i18n>Oylik faollik</b><span class="small text-body-secondary" data-i18n>so'nggi 6 oy</span></div><div style="height:240px"><canvas id="chartMonthly"></canvas></div></div></div>
+            <div class="col-xl-5"><div class="st-card h-100"><div class="d-flex justify-content-between align-items-center p-3 border-bottom"><b><i class="bi bi-inbox text-warning"></i> <span data-i18n>Yangi so'rovlar</span></b><a href="#requests" data-tab-link="requests" class="small" data-i18n>Barchasi</a></div><div id="recentReq"></div></div></div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="fw-bold mb-0" data-i18n>Yaqin o'yinlarim</h5><a href="#games" class="small" data-i18n>Barchasi</a></div>
+          <div class="row g-3" id="nextGames"></div>
+        </section>
+
+        <!-- E'LONLAR -->
+        <section data-pane="games" class="d-none">
+          <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+            <ul class="nav nav-pills gap-1" id="gScope">
+              <li class="nav-item"><button class="nav-link active" data-s="upcoming" data-i18n>Faol</button></li>
+              <li class="nav-item"><button class="nav-link" data-s="past" data-i18n>Yakunlangan</button></li>
+              <li class="nav-item"><button class="nav-link" data-s="cancelled" data-i18n>Bekor qilingan</button></li>
+            </ul>
+            <input class="form-control w-auto" id="gSearch" placeholder="Qidirish..." data-i18n-ph>
+          </div>
+          <div class="row g-3" id="myGames"></div>
+        </section>
+
+        <!-- SO'ROVLAR -->
+        <section data-pane="requests" class="d-none">
+          <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+            <ul class="nav nav-pills gap-1" id="rFilter">
+              <li class="nav-item"><button class="nav-link active" data-r="pending" data-i18n>Kutilmoqda</button></li>
+              <li class="nav-item"><button class="nav-link" data-r="accepted" data-i18n>Qabul qilingan</button></li>
+              <li class="nav-item"><button class="nav-link" data-r="rejected" data-i18n>Rad etilgan</button></li>
+              <li class="nav-item"><button class="nav-link" data-r="" data-i18n>Barchasi</button></li>
+            </ul>
+            <select class="form-select w-auto" id="rGame"><option value="" data-i18n>Barcha o'yinlar</option></select>
+          </div>
+          <div class="st-card" id="reqList"></div>
+        </section>
+
+        <!-- TAKLIFLAR -->
+        <section data-pane="invites" class="d-none">
+          <div class="d-flex justify-content-between align-items-center mb-3"><p class="small-muted mb-0" data-i18n>O'yinchilar katalogidan yuborgan takliflaringiz holati.</p><a href="players.html" class="btn btn-primary"><i class="bi bi-person-plus"></i> <span data-i18n>Yangi taklif</span></a></div>
+          <div class="st-card" id="invList"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+  <script src="vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="vendor/chartjs/chart.umd.js"></script>
+  <script src="vendor/qrcode/qrcode.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/api-http.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/pages/organizer.js"></script>
+</body>
+</html>
