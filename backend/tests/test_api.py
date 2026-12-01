@@ -284,3 +284,84 @@ def test_region_filter(client):
     client.post("/api/games", json=game_payload(title="Namangan o'yini", districtId=21, lat=41.0, lng=71.51), headers=h)
     assert client.get("/api/games?region=namangan").json()["total"] == 1
     assert client.get("/api/games?region=toshkent").json()["items"][0]["title"] == "Toshkent o'yini"
+
+
+# ---------------------------------------------------------------- barmoq izi (WebAuthn)
+class SoftAuthenticator:
+    """Testlar uchun dasturiy "barmoq izi skaneri": P-256 kalit bilan WebAuthn javoblarini yaratadi."""
+    def __init__(self, rp_id="testserver", origin="http://testserver"):
+        import os
+        from cryptography.hazmat.primitives.asymmetric import ec
+        self.rp_id, self.origin = rp_id, origin
+        self.key = ec.generate_private_key(ec.SECP256R1())
+        self.cred_id = os.urandom(16)
+        self.count = 0
+
+    @staticmethod
+    def b64(b):
+        return base64.urlsafe_b64encode(b).rstrip(b"=").decode()
+
+    def _client_data(self, typ, challenge):
+        import json
+        return json.dumps({"type": typ, "challenge": challenge, "origin": self.origin, "crossOrigin": False}).encode()
+
+    def _rp_hash(self):
+        import hashlib
+        return hashlib.sha256(self.rp_id.encode()).digest()
+
+    def create(self, options):
+        import cbor2
+        nums = self.key.public_key().public_numbers()
+        cose = cbor2.dumps({1: 2, 3: -7, -1: 1, -2: nums.x.to_bytes(32, "big"), -3: nums.y.to_bytes(32, "big")})
+        auth = self._rp_hash() + bytes([0x45]) + (0).to_bytes(4, "big") + bytes(16) + len(self.cred_id).to_bytes(2, "big") + self.cred_id + cose
+        att = cbor2.dumps({"fmt": "none", "attStmt": {}, "authData": auth})
+        cd = self._client_data("webauthn.create", options["challenge"])
+        return {"id": self.b64(self.cred_id), "rawId": self.b64(self.cred_id), "type": "public-key",
+                "response": {"clientDataJSON": self.b64(cd), "attestationObject": self.b64(att)}, "clientExtensionResults": {}}
+
+    def get(self, options):
+        import hashlib
+        from cryptography.hazmat.primitives import hashes
+        from cryptography.hazmat.primitives.asymmetric import ec
+        self.count += 1
+        auth = self._rp_hash() + bytes([0x05]) + self.count.to_bytes(4, "big")
+        cd = self._client_data("webauthn.get", options["challenge"])
+        sig = self.key.sign(auth + hashlib.sha256(cd).digest(), ec.ECDSA(hashes.SHA256()))
+        return {"id": self.b64(self.cred_id), "rawId": self.b64(self.cred_id), "type": "public-key",
+                "response": {"clientDataJSON": self.b64(cd), "authenticatorData": self.b64(auth), "signature": self.b64(sig), "userHandle": None},
+                "clientExtensionResults": {}}
+
+
+def test_webauthn_register_and_login(client):
+    o = {"Origin": "http://testserver"}
+    h, u = register(client, "player", "fp@t.uz")
+    assert client.post("/api/auth/webauthn/register/options", headers=o).status_code == 401      # avval tizimga kirish kerak
+    dev = SoftAuthenticator()
+    r = client.post("/api/auth/webauthn/register/options", headers={**h, **o}).json()
+    assert r["options"]["rp"]["id"] == "testserver" and r["options"]["authenticatorSelection"]["userVerification"] == "required"
+    v = client.post("/api/auth/webauthn/register/verify", headers={**h, **o}, json={"state": r["state"], "credential": dev.create(r["options"]), "name": "Test telefon"})
+    assert v.status_code == 200, v.text
+    assert [c["name"] for c in client.get("/api/auth/webauthn/credentials", headers=h).json()] == ["Test telefon"]
+    # parolsiz kirish
+    lo = client.post("/api/auth/webauthn/login/options", headers=o, json={"email": "fp@t.uz"}).json()
+    assert lo["options"]["allowCredentials"][0]["id"] == dev.b64(dev.cred_id)
+    res = client.post("/api/auth/webauthn/login/verify", headers=o, json={"state": lo["state"], "credential": dev.get(lo["options"])})
+    assert res.status_code == 200, res.text
+    tok = res.json()["token"]
+    assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {tok}"}).json()["id"] == u["id"]
+    # bir xil challenge'ni qayta ishlatib bo'lmaydi (replay)
+    again = client.post("/api/auth/webauthn/login/verify", headers=o, json={"state": lo["state"], "credential": dev.get(lo["options"])})
+    assert again.status_code == 400
+    # boshqa kalit bilan imzolangan javob qabul qilinmaydi
+    fake = SoftAuthenticator(); fake.cred_id = dev.cred_id
+    lo2 = client.post("/api/auth/webauthn/login/options", headers=o, json={}).json()
+    assert client.post("/api/auth/webauthn/login/verify", headers=o, json={"state": lo2["state"], "credential": fake.get(lo2["options"])}).status_code == 401
+    # ro'yxatdan o'tmagan qurilma
+    lo3 = client.post("/api/auth/webauthn/login/options", headers=o, json={}).json()
+    assert client.post("/api/auth/webauthn/login/verify", headers=o, json={"state": lo3["state"], "credential": SoftAuthenticator().get(lo3["options"])}).status_code == 404
+    # state token auth token sifatida ishlamaydi
+    assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {lo3['state']}"}).status_code == 401
+    # qurilmani o'chirish
+    cid = client.get("/api/auth/webauthn/credentials", headers=h).json()[0]["id"]
+    assert client.delete(f"/api/auth/webauthn/credentials/{cid}", headers=h).status_code == 204
+    assert client.get("/api/auth/webauthn/credentials", headers=h).json() == []

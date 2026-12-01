@@ -11,3 +11,4 @@ bcrypt==4.3.0
 httpx==0.28.1
 python-multipart==0.0.20
 tzdata==2025.2
+webauthn==2.7.0

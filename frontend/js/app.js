@@ -409,14 +409,16 @@ function renderNavbar(active = "") {
           ${u.role !== "admin" ? `<li><a class="dropdown-item" href="profile.html?id=${u.id}"><i class="bi bi-person me-2"></i>${t("Mening profilim")}</a></li>` : ""}
           <li><a class="dropdown-item" href="messages.html"><i class="bi bi-chat-dots me-2"></i>${t("Xabarlar")}</a></li>
           <li><a class="dropdown-item" href="notifications.html"><i class="bi bi-bell me-2"></i>${t("Bildirishnomalar")}</a></li>
+          <li><a class="dropdown-item" href="reports.html"><i class="bi bi-bar-chart-line me-2"></i>${t("Hisobotlar")}</a></li>
           <li><a class="dropdown-item" href="settings.html"><i class="bi bi-gear me-2"></i>${t("Sozlamalar")}</a></li>
+          <li><a class="dropdown-item" href="help.html"><i class="bi bi-question-circle me-2"></i>${t("Yo'riqnoma")}</a></li>
           <li><hr class="dropdown-divider"></li>
           <li><a class="dropdown-item text-danger" href="#" onclick="logout();return false"><i class="bi bi-box-arrow-right me-2"></i>${t("Chiqish")}</a></li>
         </ul>
       </div>` : `
-      <a href="login.html" class="btn btn-light d-none d-sm-inline-block text-nowrap">${t("Kirish")}</a>
-      <a href="register.html" class="btn btn-primary text-nowrap">${t("Ro'yxatdan o'tish")}</a>`}
-      <button class="navbar-toggler border-0 px-1" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"><span class="navbar-toggler-icon"></span></button>
+      <a href="login.html" class="btn btn-outline-primary btn-auth text-nowrap"><i class="bi bi-box-arrow-in-right d-sm-none"></i> ${t("Kirish")}</a>
+      <a href="register.html" class="btn btn-primary btn-auth text-nowrap">${t("Ro'yxatdan o'tish")}</a>`}
+      <button class="navbar-toggler border-0 px-1 d-none d-lg-inline-block" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="${t("Menyu")}"><span class="navbar-toggler-icon"></span></button>
     </div>
     <div class="collapse navbar-collapse" id="mainNav">
       <ul class="navbar-nav ms-xl-4 me-auto gap-xl-1 mt-2 mt-xl-0">
@@ -461,18 +463,129 @@ function renderNavbar(active = "") {
 }
 // O'qilmagan shaxsiy xabarlar soni (navbardagi chat belgisi)
 async function refreshDmBadge() {
-  const el = document.getElementById("dmCount"); if (!el) return;
+  const els = ["dmCount", "tabDm"].map(id => document.getElementById(id)).filter(Boolean); if (!els.length) return;
   const n = await api.dm.unread().catch(() => 0);
-  el.textContent = n > 9 ? "9+" : n; el.classList.toggle("d-none", !n);
+  els.forEach(el => { el.textContent = n > 9 ? "9+" : n; el.classList.toggle("d-none", !n); });
 }
 // "Xabar yozish" havolasi
 function dmLink(userId, gameId) { return `messages.html?to=${userId}${gameId ? "&game=" + gameId : ""}`; }
 document.addEventListener("click", (e) => { const a = e.target.closest("[data-nid]"); if (a) api.notifications.markRead(a.dataset.nid); });
 
+/* ---------- Telefon: pastki 5 bo'limli menyu va "Menyu" oynasi ---------- */
+function mobileTabs(u) {
+  const menu = { key: "menu", icon: "bi-grid-3x3-gap", label: "Menyu", menu: true };
+  const reports = { key: "reports", href: "reports.html", icon: "bi-bar-chart-line", label: "Hisobotlar" };
+  if (!u) return [
+    { key: "home", href: "index.html", icon: "bi-house", label: "Bosh sahifa" },
+    { key: "games", href: "games.html", icon: "bi-search", label: "O'yinlar" },
+    { key: "map", href: "games.html?view=map", icon: "bi-map", label: "Xarita" },
+    { key: "help", href: "help.html", icon: "bi-question-circle", label: "Yo'riqnoma" },
+    { key: "login", href: "login.html", icon: "bi-box-arrow-in-right", label: "Kirish" },
+  ];
+  if (u.role === "organizer") return [
+    { key: "home", href: "organizer.html", icon: "bi-house", label: "Bosh sahifa" },
+    { key: "players", href: "players.html", icon: "bi-people", label: "O'yinchilar" },
+    { key: "new", href: "game-form.html", icon: "bi-plus-lg", label: "E'lon", primary: true },
+    reports, menu,
+  ];
+  if (u.role === "admin") return [
+    { key: "home", href: "admin.html#overview", icon: "bi-house", label: "Bosh sahifa" },
+    { key: "users", href: "admin.html#users", icon: "bi-people", label: "Foydalanuvchilar" },
+    { key: "complaints", href: "admin.html#reports", icon: "bi-flag", label: "Shikoyatlar" },
+    reports, menu,
+  ];
+  return [
+    { key: "home", href: "player.html", icon: "bi-house", label: "Bosh sahifa" },
+    { key: "games", href: "games.html", icon: "bi-search", label: "O'yinlar" },
+    { key: "messages", href: "messages.html", icon: "bi-chat-dots", label: "Xabarlar", badge: "tabDm" },
+    reports, menu,
+  ];
+}
+// Faol bo'lim belgisi: Bootstrap Icons'da "-fill" varianti bor bo'lsa, o'shani ishlatamiz
+const FILLABLE = ["bi-house", "bi-map", "bi-chat-dots", "bi-bar-chart-line", "bi-people", "bi-flag", "bi-question-circle", "bi-grid-3x3-gap"];
+function fillIcon(ic) { return FILLABLE.includes(ic) ? ic + "-fill" : ic; }
+function currentTabKey(u) {
+  const page = location.pathname.split("/").pop() || "index.html";
+  const hash = location.hash.slice(1);
+  if (page === "games.html") return qs("view") === "map" ? "map" : "games";
+  if (page === "admin.html") return hash === "users" ? "users" : hash === "reports" ? "complaints" : "home";
+  const m = { "index.html": u ? "" : "home", "player.html": "home", "organizer.html": "home", "players.html": "players", "game-form.html": "new",
+    "reports.html": "reports", "messages.html": "messages", "help.html": u ? "menu" : "help", "login.html": "login", "register.html": "login",
+    "settings.html": "menu", "notifications.html": "menu", "leaderboard.html": u ? "menu" : "" };
+  return m[page] ?? "";
+}
+function menuItems(u) {
+  const it = (href, icon, label, cls = "") => ({ href, icon, label, cls });
+  const common = [it("games.html", "bi-search", "O'yinlar"), it("games.html?view=map", "bi-map", "Xarita"), it("leaderboard.html", "bi-trophy", "Reyting")];
+  if (!u) return [...common, it("help.html", "bi-question-circle", "Yo'riqnoma"), it("help.html#about", "bi-info-circle", "Ilova haqida")];
+  const byRole = {
+    player: [it("player.html", "bi-house", "Bosh sahifa"), it("player.html#games", "bi-calendar2-check", "Mening o'yinlarim"), it("player.html#requests", "bi-send", "So'rovlarim"),
+      it("player.html#invites", "bi-envelope-heart", "Takliflar"), it("player.html#favorites", "bi-heart", "Sevimlilar"), it("reports.html", "bi-bar-chart-line", "Hisobotlar")],
+    organizer: [it("organizer.html", "bi-house", "Bosh sahifa"), it("organizer.html#games", "bi-megaphone", "Mening e'lonlarim"), it("organizer.html#requests", "bi-inbox", "Kelgan so'rovlar"),
+      it("organizer.html#invites", "bi-envelope-paper", "Takliflar"), it("players.html", "bi-people", "O'yinchilar"), it("reports.html", "bi-bar-chart-line", "Hisobotlar")],
+    admin: [it("admin.html#overview", "bi-house", "Bosh sahifa"), it("admin.html#users", "bi-people", "Foydalanuvchilar"), it("admin.html#games", "bi-megaphone", "E'lonlar"),
+      it("admin.html#reports", "bi-flag", "Shikoyatlar"), it("admin.html#sports", "bi-dribbble", "Sport turlari"), it("reports.html", "bi-bar-chart-line", "Hisobotlar")],
+  }[u.role] || [];
+  return [...byRole, ...common, it("messages.html", "bi-chat-dots", "Xabarlar"), it("notifications.html", "bi-bell", "Bildirishnomalar"),
+    ...(u.role !== "admin" ? [it(`profile.html?id=${u.id}`, "bi-person", "Mening profilim")] : []),
+    it("settings.html", "bi-gear", "Sozlamalar"), it("help.html", "bi-question-circle", "Yo'riqnoma"), it("help.html#about", "bi-info-circle", "Ilova haqida")];
+}
+function renderMobileNav() {
+  const u = api.auth.current();
+  const tabs = mobileTabs(u);
+  const active = currentTabKey(u);
+  const bar = document.createElement("nav");
+  bar.className = "st-tabbar"; bar.setAttribute("aria-label", t("Asosiy bo'limlar"));
+  bar.innerHTML = tabs.map(x => x.menu
+    ? `<button type="button" class="tab ${active === "menu" ? "active" : ""}" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-controls="mobileMenu"><i class="bi ${x.icon}"></i><span>${t(x.label)}</span></button>`
+    : `<a class="tab ${x.primary ? "tab-primary" : ""} ${active === x.key ? "active" : ""}" href="${x.href}" ${active === x.key ? 'aria-current="page"' : ""}><span class="ic"><i class="bi ${active === x.key && !x.primary ? fillIcon(x.icon) : x.icon}"></i>${x.badge ? `<span class="count d-none" id="${x.badge}"></span>` : ""}</span><span>${t(x.label)}</span></a>`).join("");
+  document.body.appendChild(bar);
+  document.body.classList.add("has-tabbar");
+
+  const sheet = document.createElement("div");
+  sheet.className = "offcanvas offcanvas-bottom st-sheet"; sheet.id = "mobileMenu"; sheet.tabIndex = -1; sheet.setAttribute("aria-labelledby", "mobileMenuTitle");
+  const items = menuItems(u);
+  const dark = document.documentElement.dataset.bsTheme === "dark";
+  sheet.innerHTML = `<div class="sheet-handle"></div>
+    <div class="offcanvas-header pt-2 pb-2"><h5 class="offcanvas-title fw-bold" id="mobileMenuTitle">${t("Menyu")}</h5><button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="${t("Yopish")}"></button></div>
+    <div class="offcanvas-body pt-0">
+      ${u ? `<a href="${u.role === "admin" ? "settings.html" : `profile.html?id=${u.id}`}" class="st-card p-3 d-flex align-items-center gap-3 mb-3 text-decoration-none text-body">${avatar(u)}<div class="min-w-0 flex-grow-1"><div class="fw-bold text-truncate">${esc(u.name)}</div><div class="small text-body-secondary text-truncate">${esc(u.email)}</div><div class="mt-1">${roleChip(u.role)}</div></div><i class="bi bi-chevron-right"></i></a>`
+        : `<div class="st-card p-3 mb-3"><div class="fw-bold mb-1">${t("SportTop'ga xush kelibsiz!")}</div><div class="small text-body-secondary mb-3">${t("O'yinlarga qo'shilish yoki e'lon berish uchun tizimga kiring.")}</div>
+           <div class="d-flex gap-2"><a href="login.html" class="btn btn-outline-primary flex-fill"><i class="bi bi-box-arrow-in-right"></i> ${t("Kirish")}</a><a href="register.html" class="btn btn-primary flex-fill">${t("Ro'yxatdan o'tish")}</a></div></div>`}
+      <div class="sheet-grid mb-3">${items.map(x => `<a href="${x.href}" class="sheet-tile"><i class="bi ${x.icon}"></i><span>${t(x.label)}</span></a>`).join("")}</div>
+      <div class="st-card p-3 mb-3">
+        <div class="d-flex align-items-center justify-content-between mb-3"><span class="fw-semibold"><i class="bi bi-translate me-2"></i>${t("Til")}</span>
+          <div class="btn-group btn-group-sm" role="group">${["uz", "ru", "en"].map(l => `<button type="button" class="btn ${l === LANG ? "btn-primary" : "btn-outline-secondary"}" onclick="setLang('${l}')">${l.toUpperCase()}</button>`).join("")}</div></div>
+        <div class="d-flex align-items-center justify-content-between"><span class="fw-semibold"><i class="bi bi-moon-stars me-2"></i>${t("Qorong'i mavzu")}</span>
+          <div class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" role="switch" id="sheetTheme" ${dark ? "checked" : ""} aria-label="${t("Qorong'i mavzu")}"></div></div>
+      </div>
+      <div class="d-grid gap-2">
+        <a href="#" class="btn btn-light text-start d-none" id="sheetInstall"><i class="bi bi-phone me-2"></i>${t("Ilovani telefonga o'rnatish")}</a>
+        ${window.SPORTTOP_DEMO === false ? "" : `<a href="#" class="btn btn-light text-start" id="sheetDemo"><i class="bi bi-arrow-counterclockwise me-2"></i>${t("Demo ma'lumotlarni tiklash")}</a>`}
+        ${u ? `<a href="#" class="btn btn-outline-danger text-start" onclick="logout();return false"><i class="bi bi-box-arrow-right me-2"></i>${t("Chiqish")}</a>` : ""}
+      </div>
+      <div class="text-center small text-body-tertiary mt-3">SportTop · v${APP_VERSION}</div>
+    </div>`;
+  document.body.appendChild(sheet);
+  $("#sheetTheme").addEventListener("change", (e) => setTheme(e.target.checked ? "dark" : "light"));
+  $("#sheetDemo")?.addEventListener("click", (e) => { e.preventDefault(); if (confirm(t("Demo ma'lumotlar boshlang'ich holatga qaytarilsinmi?"))) api.demo.reset().then(() => { api.auth.logout(); location.href = "index.html"; }); });
+  // Bir sahifadagi #hash havolalar (masalan, kabinet bo'limlari) bosilganda oynani yopish
+  $$(".sheet-tile", sheet).forEach(a => a.addEventListener("click", () => bootstrap.Offcanvas.getInstance(sheet)?.hide()));
+  if (window.__installPrompt) $("#sheetInstall").classList.remove("d-none");
+  $("#sheetInstall").addEventListener("click", async (e) => { e.preventDefault(); if (window.__installPrompt) { window.__installPrompt.prompt(); window.__installPrompt = null; } else location.href = "help.html#install"; });
+  // Admin sahifasida pastki menyu hash orqali bo'lim almashtiradi — faol belgini yangilash
+  window.addEventListener("hashchange", () => {
+    const k = currentTabKey(u);
+    $$(".st-tabbar .tab").forEach((el, i) => { const on = tabs[i].key === k; el.classList.toggle("active", on); const ic = el.querySelector(".ic > i"); if (ic && !tabs[i].primary) ic.className = `bi ${on ? fillIcon(tabs[i].icon) : tabs[i].icon}`; });
+  });
+}
+const APP_VERSION = "2.1";
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); window.__installPrompt = e; document.getElementById("sheetInstall")?.classList.remove("d-none"); document.dispatchEvent(new Event("installready")); });
+
 /* ---------- Footer ---------- */
 function renderFooter() {
   const f = document.createElement("footer");
-  f.className = "st-footer";
+  f.className = "st-footer d-none d-lg-block";
   f.innerHTML = `<div class="container">
     <div class="row g-4">
       <div class="col-lg-4">
@@ -570,6 +683,7 @@ new MutationObserver((ms) => { for (const m of ms) m.addedNodes.forEach(n => n.n
 function initPage(active, { footer = true } = {}) {
   renderNavbar(active);
   if (footer) renderFooter();
+  renderMobileNav();
   applyI18n();
   showFlash();
   registerSW();

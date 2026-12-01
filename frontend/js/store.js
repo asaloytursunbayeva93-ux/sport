@@ -754,6 +754,58 @@ var api = {
     },
   },
 
+  /* ---------------- BARMOQ IZI (demo rejim) ----------------
+     Demo rejimda server yo'q: brauzer barmoq izini haqiqatan so'raydi (navigator.credentials),
+     kalit identifikatori esa localStorage'dagi bazada foydalanuvchiga bog'lanadi.
+     Imzoni tekshirish faqat server rejimida (backend/app/routers/webauthn.py) bajariladi. */
+  passkey: {
+    async register(name) {
+      const u = requireAuth();
+      DB.passkeys ||= [];
+      const rand = (n) => crypto.getRandomValues(new Uint8Array(n));
+      let cred;
+      try {
+        cred = await navigator.credentials.create({ publicKey: {
+          challenge: rand(32), rp: { name: "SportTop" }, user: { id: new TextEncoder().encode(String(u.id)), name: u.email, displayName: u.name },
+          pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+          authenticatorSelection: { residentKey: "preferred", userVerification: "required" }, timeout: 60000,
+          excludeCredentials: DB.passkeys.filter(p => p.userId === u.id).map(p => ({ type: "public-key", id: Passkey.dec(p.credId) })),
+        } });
+      } catch (e) { throw Passkey.friendly(e); }
+      const p = { id: nextId(DB.passkeys), userId: u.id, credId: Passkey.enc(cred.rawId), name: name || Passkey.deviceName(), createdAt: new Date().toISOString(), lastUsedAt: null };
+      DB.passkeys.push(p); saveDB(); Passkey.remember(u.email);
+      return { id: p.id, name: p.name, createdAt: p.createdAt, lastUsedAt: null };
+    },
+    async login(email = "") {
+      DB.passkeys ||= [];
+      const target = email ? DB.users.find(x => x.email.toLowerCase() === email.trim().toLowerCase()) : null;
+      let cred;
+      try {
+        cred = await navigator.credentials.get({ publicKey: {
+          challenge: crypto.getRandomValues(new Uint8Array(32)), userVerification: "required", timeout: 60000,
+          allowCredentials: target ? DB.passkeys.filter(p => p.userId === target.id).map(p => ({ type: "public-key", id: Passkey.dec(p.credId) })) : [],
+        } });
+      } catch (e) { throw Passkey.friendly(e); }
+      const p = DB.passkeys.find(x => x.credId === Passkey.enc(cred.rawId));
+      if (!p) throw new ApiError("Bu qurilma hech bir akkauntga ulanmagan. Avval parol bilan kirib, Sozlamalar → Xavfsizlik bo'limida barmoq izini yoqing", 404);
+      const u = DB.users.find(x => x.id === p.userId);
+      if (!u) throw new ApiError("Foydalanuvchi topilmadi", 404);
+      if (u.blocked) throw new ApiError("Akkauntingiz administrator tomonidan bloklangan", 403);
+      p.lastUsedAt = u.lastSeen = new Date().toISOString(); saveDB();
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ userId: u.id, token: "demo-" + u.id + "-" + Date.now() }));
+      Passkey.remember(u.email);
+      return publicUser(u);
+    },
+    async list() {
+      const u = requireAuth();
+      return (DB.passkeys || []).filter(p => p.userId === u.id).map(({ id, name, createdAt, lastUsedAt }) => ({ id, name, createdAt, lastUsedAt }));
+    },
+    async remove(id) {
+      const u = requireAuth();
+      DB.passkeys = (DB.passkeys || []).filter(p => !(p.id === +id && p.userId === u.id)); saveDB();
+    },
+  },
+
   /* ---------------- STATISTIKA ---------------- */
   stats: {
     async public() {

@@ -1,5 +1,5 @@
 /* SportTop service worker — oflayn rejim va tez yuklanish (PWA) */
-const CACHE = "sporttop-8af4f0abf8";
+const CACHE = "sporttop-7beebdbb94";
 const ASSETS = [
   "./",
   "404.html",
@@ -8,6 +8,7 @@ const ASSETS = [
   "game-form.html",
   "game.html",
   "games.html",
+  "help.html",
   "img/icon-192.png",
   "img/icon-512.png",
   "img/icon.svg",
@@ -24,6 +25,7 @@ const ASSETS = [
   "js/pages/game-form.js",
   "js/pages/game.js",
   "js/pages/games.js",
+  "js/pages/help.js",
   "js/pages/home.js",
   "js/pages/leaderboard.js",
   "js/pages/login.js",
@@ -34,8 +36,10 @@ const ASSETS = [
   "js/pages/players.js",
   "js/pages/profile.js",
   "js/pages/register.js",
+  "js/pages/reports.js",
   "js/pages/reset-password.js",
   "js/pages/settings.js",
+  "js/passkey.js",
   "js/store.js",
   "leaderboard.html",
   "login.html",
@@ -47,6 +51,7 @@ const ASSETS = [
   "players.html",
   "profile.html",
   "register.html",
+  "reports.html",
   "reset-password.html",
   "settings.html",
   "vendor/bootstrap-icons/bootstrap-icons.min.css",

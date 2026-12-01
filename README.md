@@ -163,6 +163,26 @@ Token kiritilmasa, sayt Telegram ulanishini demo rejimda taqlid qiladi.
 - Xavfsizlik sarlavhalari (headers)
 - Production rejimida `SECRET_KEY` majburiy
 
+## Telefon versiyasi
+
+- Telefonda (992 px dan kichik ekran) pastda **5 bo'limli menyu** chiqadi, bo'limlar rolga qarab o'zgaradi:
+  - Mehmon: Bosh sahifa · O'yinlar · Xarita · Yo'riqnoma · Kirish
+  - O'yinchi: Bosh sahifa · O'yinlar · Xabarlar · Hisobotlar · Menyu
+  - Tashkilotchi: Bosh sahifa · O'yinchilar · **＋ E'lon** · Hisobotlar · Menyu
+  - Admin: Bosh sahifa · Foydalanuvchilar · Shikoyatlar · Hisobotlar · Menyu
+- **Menyu** pastdan ochiladigan oyna: profil, barcha bo'limlar, sozlamalar, yo'riqnoma, ilova haqida, til, tema, chiqish.
+- `reports.html` — har bir rol uchun hisobot (ko'rsatkichlar, grafiklar, jadval, davr filtri, CSV va PDF).
+- `help.html` — rollar bo'yicha yo'riqnoma, savol-javob, telefonga o'rnatish, ilova haqida.
+
+## Barmoq izi bilan kirish (WebAuthn / passkey)
+
+1. Parol bilan kiring → telefon barmoq izi skanerini qo'llasa, yoqish taklif qilinadi
+   (yoki **Sozlamalar → Xavfsizlik → Ushbu qurilmani qo'shish**).
+2. Keyingi safar kirish sahifasida **Barmoq izi bilan kirish** tugmasi.
+3. Barmoq izi qurilmadan chiqmaydi: serverda faqat ochiq kalit (`webauthn_credentials` jadvali) saqlanadi,
+   imzo `backend/app/routers/webauthn.py` da `webauthn` kutubxonasi bilan tekshiriladi.
+4. Faqat **https** (yoki `localhost`) orqali ishlaydi — Render manzili https, shuning uchun telefonda ishlaydi.
+
 ## Xarita
 
 - Backend orqali ishlaganda xarita bo'laklari `/api/tiles/...` dan olinadi. Server OpenStreetMap'dan to'g'ri User-Agent bilan oladi va diskda keshlaydi, OSM rad etsa Esri xaritasiga o'tadi.

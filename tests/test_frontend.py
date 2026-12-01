@@ -74,13 +74,13 @@ ORG, PLAYER, ADMIN = "tashkilotchi@sporttop.uz", "oyinchi@sporttop.uz", "admin@s
 
 # ---------------------------------------------------------------- sahifalar
 PUBLIC = ["index.html", "games.html", "games.html?view=map", "game.html?id=2", "login.html", "register.html",
-          "leaderboard.html", "profile.html?id=3", "404.html"]
+          "leaderboard.html", "profile.html?id=3", "404.html", "help.html", "help.html#faq", "help.html#about"]
 ROLE_PAGES = {
     ORG: ["organizer.html", "organizer.html#requests", "organizer.html#invites", "game-form.html", "game-form.html?id=1",
-          "players.html", "game.html?id=1", "settings.html", "notifications.html"],
+          "players.html", "game.html?id=1", "settings.html", "notifications.html", "reports.html", "help.html"],
     PLAYER: ["player.html", "player.html#games", "player.html#requests", "player.html#invites", "player.html#favorites",
-             "player.html#stats", "settings.html#schedule"],
-    ADMIN: ["admin.html", "admin.html#users", "admin.html#games", "admin.html#reports", "admin.html#sports", "admin.html#system"],
+             "player.html#stats", "settings.html#schedule", "settings.html#security", "reports.html"],
+    ADMIN: ["admin.html", "admin.html#users", "admin.html#games", "admin.html#reports", "admin.html#sports", "admin.html#system", "reports.html", "help.html#admin"],
 }
 
 
@@ -294,3 +294,67 @@ def test_namangan_region(page):
     assert "Namangan" in text or "To'raqo'rg'on" in text or "Chust" in text
     assert "Chilonzor" not in text
     assert page.locator("#fDistrict optgroup").count() == 1
+
+
+# ---------------------------------------------------------------- telefon versiyasi
+@pytest.fixture
+def phone(browser):
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, service_workers="block")
+    pg = ctx.new_page()
+    pg.errors = []
+    pg.on("pageerror", lambda e: pg.errors.append(str(e)))
+    pg.goto(BASE + "index.html")
+    pg.evaluate("async () => { await api.demo.reset(); localStorage.setItem('sporttop_lang','uz'); localStorage.setItem('sporttop_theme','light'); }")
+    pg.goto(BASE + "index.html")
+    yield pg
+    ctx.close()
+
+
+@pytest.mark.parametrize("email,labels", [
+    (None, ["Bosh sahifa", "O'yinlar", "Xarita", "Yo'riqnoma", "Kirish"]),
+    (PLAYER, ["Bosh sahifa", "O'yinlar", "Xabarlar", "Hisobotlar", "Menyu"]),
+    (ORG, ["Bosh sahifa", "O'yinchilar", "E'lon", "Hisobotlar", "Menyu"]),
+    (ADMIN, ["Bosh sahifa", "Foydalanuvchilar", "Shikoyatlar", "Hisobotlar", "Menyu"]),
+])
+def test_phone_bottom_nav(phone, email, labels):
+    if email:
+        login(phone, email, "admin123" if email == ADMIN else "123456")
+    else:
+        expect(phone.locator(".st-navbar a[href='login.html']")).to_be_visible()      # telefonda "Kirish" tugmasi bor
+        expect(phone.locator(".st-navbar a[href='register.html']")).to_be_visible()
+    tabs = phone.locator(".st-tabbar .tab")
+    expect(tabs).to_have_count(5)
+    assert [x.strip() for x in tabs.all_inner_texts()] == labels
+    assert phone.evaluate("document.documentElement.scrollWidth") <= 390              # gorizontal siljish yo'q
+    if email:
+        phone.click(".st-tabbar [data-bs-target='#mobileMenu']")
+        expect(phone.locator("#mobileMenu")).to_be_visible()
+        expect(phone.locator("#mobileMenu .sheet-tile", has_text="Sozlamalar")).to_be_visible()
+        expect(phone.locator("#mobileMenu .sheet-tile", has_text="Yo'riqnoma")).to_be_visible()
+        phone.click("#mobileMenu .sheet-tile:has-text('Hisobotlar')")
+        phone.wait_for_url("**/reports.html")
+        expect(phone.locator("#kpis .kpi").first).to_be_visible()
+        expect(phone.locator("#tbl")).to_be_visible()
+    assert phone.errors == []
+
+
+def test_fingerprint_login(page):
+    """Virtual barmoq izi skaneri (Chrome DevTools WebAuthn) bilan: yoqish -> chiqish -> parolsiz kirish."""
+    cdp = page.context.new_cdp_session(page)
+    cdp.send("WebAuthn.enable")
+    cdp.send("WebAuthn.addVirtualAuthenticator", {"options": {"protocol": "ctap2", "transport": "internal", "hasResidentKey": True,
+             "hasUserVerification": True, "isUserVerified": True, "automaticPresenceSimulation": True}})
+    page.goto(BASE + "login.html")
+    page.fill("#email", PLAYER); page.fill("#password", "123456"); page.click("#submitBtn")
+    expect(page.locator(".modal")).to_contain_text("barmoq izi")                       # yoqish taklifi
+    page.click(".modal [data-ok]")
+    page.wait_for_url("**/player.html")
+    page.goto(BASE + "settings.html#security")
+    expect(page.locator("#pkList .list-row")).to_have_count(1)
+    page.evaluate("api.auth.logout()")
+    page.goto(BASE + "login.html")
+    expect(page.locator("#passkeyBtn")).to_be_visible()
+    page.click("#passkeyBtn")
+    page.wait_for_url("**/player.html")
+    assert page.evaluate("api.auth.current().email") == PLAYER
+    assert page.errors == []

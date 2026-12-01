@@ -102,6 +102,28 @@
       async confirmReset(tokenStr, password) { return saveSession(await post("/auth/reset-password", { token: tokenStr, password })); },
     },
 
+    /* ---------------- BARMOQ IZI (WebAuthn) ---------------- */
+    passkey: {
+      async register(name) {
+        const o = await post("/auth/webauthn/register/options");
+        let cred;
+        try { cred = await navigator.credentials.create({ publicKey: Passkey.creationOptions(o.options) }); } catch (e) { throw Passkey.friendly(e); }
+        const r = await post("/auth/webauthn/register/verify", { state: o.state, credential: Passkey.toJSON(cred), name: name || Passkey.deviceName() });
+        Passkey.remember(cachedUser()?.email);
+        return r;
+      },
+      async login(email = "") {
+        const o = await post("/auth/webauthn/login/options", { email });
+        let cred;
+        try { cred = await navigator.credentials.get({ publicKey: Passkey.requestOptions(o.options) }); } catch (e) { throw Passkey.friendly(e); }
+        const u = saveSession(await post("/auth/webauthn/login/verify", { state: o.state, credential: Passkey.toJSON(cred) }));
+        Passkey.remember(u.email);
+        return u;
+      },
+      list() { return get("/auth/webauthn/credentials"); },
+      async remove(id) { await req("DELETE", `/auth/webauthn/credentials/${id}`); },
+    },
+
     /* ---------------- SPORTS ---------------- */
     sports: {
       list() { return JSON.parse(JSON.stringify(sportsCache || SPORTS)); },

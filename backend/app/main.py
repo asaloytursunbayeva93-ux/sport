@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import settings
 from .errors import ApiError, api_error_handler
-from .routers import auth, games, messages, requests, social, stats, system, users
+from .routers import auth, games, messages, requests, social, stats, system, users, webauthn
 from .seed import init_db
 from .services import telegram
 from .services.realtime import hub
@@ -74,7 +74,7 @@ async def security_headers(request: Request, call_next):
     return resp
 
 
-for r in (auth, users, games, requests, messages, social, stats, system):
+for r in (auth, webauthn, users, games, requests, messages, social, stats, system):
     app.include_router(r.router)
 
 

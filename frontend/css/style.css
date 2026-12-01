@@ -468,3 +468,58 @@ img.avatar { object-fit: cover; background: var(--st-muted-bg); padding: 0; }
   .section { padding: 2.75rem 0; }
 }
 @media print { .st-navbar, .st-footer { display: none !important; } }
+
+/* ===================== Telefon: pastki menyu (tab bar) ===================== */
+.st-tabbar { display: none; }
+@media (max-width: 991.98px) {
+  body.has-tabbar { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
+  .st-tabbar {
+    display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 1040;
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--bs-body-bg) 92%, transparent);
+    backdrop-filter: saturate(1.6) blur(14px); -webkit-backdrop-filter: saturate(1.6) blur(14px);
+    border-top: 1px solid var(--st-border); box-shadow: 0 -6px 24px rgba(15, 27, 45, .06);
+  }
+  .st-tabbar .tab {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 54px; padding: 4px 2px;
+    border: 0; background: none; color: var(--bs-secondary-color); text-decoration: none; font-size: .68rem; font-weight: 600;
+    border-radius: 12px; line-height: 1.15; text-align: center; -webkit-tap-highlight-color: transparent;
+  }
+  .st-tabbar .tab span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .st-tabbar .tab .ic { position: relative; display: grid; place-items: center; width: 44px; height: 28px; border-radius: 14px; transition: background .15s; }
+  .st-tabbar .tab i { font-size: 1.3rem; line-height: 1; }
+  .st-tabbar > button.tab i { display: grid; place-items: center; width: 44px; height: 28px; }
+  .st-tabbar .tab.active { color: var(--st-primary-dark); }
+  [data-bs-theme="dark"] .st-tabbar .tab.active { color: #3fd08a; }
+  .st-tabbar .tab.active .ic { background: rgba(var(--st-primary-rgb), .14); }
+  .st-tabbar .tab:active .ic { transform: scale(.94); }
+  .st-tabbar .tab-primary .ic { width: 50px; height: 50px; margin-top: -22px; border-radius: 50%; background: var(--st-accent); color: #fff; box-shadow: 0 8px 20px rgba(255, 122, 26, .4); border: 4px solid var(--bs-body-bg); }
+  .st-tabbar .tab-primary .ic i { font-size: 1.35rem; }
+  .st-tabbar .tab-primary.active .ic { background: var(--st-accent); }
+  .st-tabbar .count { position: absolute; top: -4px; right: 2px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #e5484d; color: #fff; font-size: .62rem; line-height: 17px; font-weight: 700; }
+  .toast-container { bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
+  .btn-auth { --bs-btn-padding-x: .7rem; --bs-btn-padding-y: .35rem; --bs-btn-font-size: .85rem; }
+}
+@media (max-width: 380px) { .st-brand .accent { display: none; } }
+@media (max-width: 360px) { .btn-auth:first-of-type { --bs-btn-padding-x: .5rem; } }
+@media print { .st-tabbar, .st-navbar, .st-footer, .no-print, .skip-link { display: none !important; } body.has-tabbar { padding-bottom: 0; } }
+
+/* "Menyu" oynasi (pastdan chiqadi) */
+.st-sheet.offcanvas-bottom { height: auto; max-height: 88vh; border-radius: 22px 22px 0 0; border: 0; }
+.st-sheet .offcanvas-body { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+.st-sheet .sheet-handle { width: 42px; height: 5px; border-radius: 3px; background: var(--st-border); margin: 10px auto 0; }
+.sheet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.sheet-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem; padding: .8rem .35rem; min-height: 80px;
+  border-radius: 14px; background: var(--st-muted-bg); color: inherit; text-decoration: none; font-size: .76rem; font-weight: 600; text-align: center; line-height: 1.2;
+}
+.sheet-tile i { font-size: 1.35rem; color: var(--st-primary); }
+.sheet-tile:active { transform: scale(.97); }
+
+/* Hisobotlar va yo'riqnoma */
+.report-table td, .report-table th { white-space: nowrap; }
+.period-chips { display: flex; gap: .4rem; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.period-chips::-webkit-scrollbar { display: none; }
+.help-step { display: flex; gap: .85rem; align-items: flex-start; }
+.help-step .n { flex: 0 0 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .85rem; background: rgba(var(--st-primary-rgb), .12); color: var(--st-primary); }
+.passkey-btn { display: flex; align-items: center; justify-content: center; gap: .5rem; }
+.passkey-btn i { font-size: 1.35rem; }

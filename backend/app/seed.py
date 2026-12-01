@@ -10,7 +10,7 @@ from sqlalchemy import delete, func, select, text
 from .config import settings
 from .constants import AVATAR_COLORS, DAYS, DISTRICTS, SPORTS
 from .database import Base, SessionLocal, engine
-from .models import (DirectMessage, Favorite, Game, GameParticipant, Invitation, JoinRequest, Media, Message, Notification, PasswordReset,
+from .models import (WebAuthnCredential, DirectMessage, Favorite, Game, GameParticipant, Invitation, JoinRequest, Media, Message, Notification, PasswordReset,
                      Report, Review, Sport, User)
 from .security import hash_password
 from .services.stats import TZ, aware
@@ -330,7 +330,7 @@ def _reset_and_seed() -> None:
             ensure_base(db)
             seed_demo(db)
             return
-        for model in (DirectMessage, Notification, Message, Favorite, Report, Review, Invitation, JoinRequest, GameParticipant, Game, PasswordReset):
+        for model in (WebAuthnCredential, DirectMessage, Notification, Message, Favorite, Report, Review, Invitation, JoinRequest, GameParticipant, Game, PasswordReset):
             db.execute(delete(model))
         db.execute(User.__table__.update().values(avatar_id=None))
         db.execute(delete(Media))

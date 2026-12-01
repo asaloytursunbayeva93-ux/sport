@@ -155,3 +155,26 @@ $("#installBtn").addEventListener("click", async () => {
 });
 
 loadProfile().catch(handleError);
+
+/* ---------- Barmoq izi (WebAuthn) qurilmalari ---------- */
+async function passkeys() {
+  if (!Passkey.supported()) { $("#pkUnsupported").classList.remove("d-none"); $("#pkAdd").disabled = true; return; }
+  const list = await api.passkey.list().catch(() => []);
+  $("#pkList").innerHTML = list.length ? `<div class="border rounded-3">${list.map(p => `<div class="list-row">
+      <div class="ic-green rounded-3 d-grid" style="width:40px;height:40px;place-items:center"><i class="bi bi-fingerprint fs-5"></i></div>
+      <div class="flex-grow-1 min-w-0"><div class="fw-semibold text-truncate">${esc(p.name)}</div><div class="small text-body-secondary">${t("Qo'shilgan")}: ${fmtShort(p.createdAt)}${p.lastUsedAt ? " · " + t("Oxirgi kirish") + ": " + relTime(p.lastUsedAt) : ""}</div></div>
+      <button class="btn btn-sm btn-outline-danger" data-pkdel="${p.id}" title="${t("O'chirish")}"><i class="bi bi-trash"></i></button></div>`).join("")}</div>`
+    : `<div class="small text-body-secondary">${t("Hozircha qurilma qo'shilmagan.")}</div>`;
+  $$("[data-pkdel]").forEach(b => b.addEventListener("click", async () => {
+    if (!(await confirmDialog(t("Bu qurilmadan barmoq izi bilan kirish o'chirilsinmi?"), { danger: true }))) return;
+    await api.passkey.remove(b.dataset.pkdel); if (list.length === 1) Passkey.forget();
+    toast(t("Qurilma o'chirildi"), "secondary"); passkeys();
+  }));
+}
+$("#pkAdd").addEventListener("click", async () => {
+  const b = $("#pkAdd"); b.disabled = true;
+  try { await api.passkey.register(); toast(t("Barmoq izi bilan kirish yoqildi")); passkeys(); }
+  catch (e) { handleError(e); }
+  finally { b.disabled = false; }
+});
+passkeys();
